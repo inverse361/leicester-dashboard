@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+.claude/
+docs/JAK_TO_DZIALA.md
+PROMPT*.md
+prompt*.md
+prompt*.txt
