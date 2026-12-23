@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.config import LEICESTER_ID
+from src.config import LEICESTER_ID, SHOT_WINDOW
 from src.database import connect, run_measure
 
 
@@ -23,6 +23,6 @@ def leicester_row(name, scope="all"):
     return leicester_rows(name, scope).iloc[0]
 
 
-def shot_row(scope="all", window=15, definition="pełna"):
+def shot_row(scope="all", window=SHOT_WINDOW, definition="pełna"):
     rows = leicester_rows("shot_after_recovery", scope)
     return rows[(rows["window_seconds"] == window) & (rows["definition"] == definition)].iloc[0]

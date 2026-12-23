@@ -10,6 +10,7 @@ from src.config import (
     PANEL,
     PITCH_LENGTH,
     PITCH_WIDTH,
+    SHOT_WINDOW,
     TEXT,
     ZONE_COLUMNS,
     ZONE_ROWS,
@@ -122,8 +123,8 @@ def recovery_groups(recoveries):
     danger = recoveries["danger_in_window"] & ~shot
     return [
         ("bez zagrożenia", recoveries[~shot & ~danger], dict(color=MUTED, size=7, opacity=0.35)),
-        ("wejście w pole karne w 15 s", recoveries[danger], dict(color=BLUE, size=9, symbol="circle-open")),
-        ("strzał w 15 s", recoveries[shot], dict(color=BLUE, size=13, symbol="diamond")),
+        (f"wejście w pole karne w {SHOT_WINDOW} s", recoveries[danger], dict(color=BLUE, size=9, symbol="circle-open")),
+        (f"strzał w {SHOT_WINDOW} s", recoveries[shot], dict(color=BLUE, size=13, symbol="diamond")),
     ]
 
 

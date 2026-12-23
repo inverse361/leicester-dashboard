@@ -1,4 +1,4 @@
-from src.config import LEICESTER_ID
+from src.config import LEICESTER_ID, SHOT_WINDOW
 
 
 def scalar(connection, query):
@@ -51,7 +51,7 @@ def test_window_flag_agrees_with_raw_events(connection):
                 AND shots.team_id = recoveries.team_id
                 AND shots.period = recoveries.period
                 AND shots.event_type = 'Shot'
-                AND shots.second_in_period - recoveries.second_in_period BETWEEN 0 AND 15
+                AND shots.second_in_period - recoveries.second_in_period BETWEEN 0 AND {SHOT_WINDOW}
             WHERE shots.event_index > recoveries.event_index
         )
         SELECT COUNT(*)

@@ -1,7 +1,7 @@
 import streamlit as st
 
 from src.charts import chain_bars, percentile_bars
-from src.config import BLUE, KEY_PLAYERS, LEICESTER_ID, MIN_MINUTES, TEXT
+from src.config import BLUE, KEY_PLAYERS, LEICESTER_ID, MIN_MINUTES, SHOT_WINDOW, TEXT
 from src.measures import load
 from src.pitch import recovery_map
 from src.text import number
@@ -9,11 +9,11 @@ from src.ui import chart_block, fact_card, footer, table_block
 
 MEASURE_LABELS = {
     "recoveries": "Odbiory piłki",
-    "recoveries_to_shot": "Odbiory zakończone strzałem w 15 s",
-    "fast_attacks": "Udział w akcjach odbiór → strzał",
-    "fast_attack_xg": "xG ze strzałów w 15 s po odbiorze",
+    "recoveries_to_shot": f"Odbiory zakończone strzałem w {SHOT_WINDOW} s",
+    "fast_attacks": "Udział w akcjach po odbiorze",
+    "fast_attack_xg": f"xG ze strzałów w {SHOT_WINDOW} s po odbiorze",
     "created_xg": "xG sytuacji stworzonych podaniem",
-    "box_entries": "Wejścia w pole karne (podanie lub prowadzenie)",
+    "box_entries": "Podania i wejścia w pole karne",
     "pressures": "Naciskanie rywala z piłką",
     "clearances_and_blocks": "Wybicia i bloki",
 }
@@ -83,7 +83,7 @@ def show_profile(player):
     else:
         note = (
             f"Percentyl na tle {int(first.peers)} {PEER_NAMES[first.position_group]} z ligi, którzy grali "
-            f"co najmniej {MIN_MINUTES} minut. Dłuższy pasek = częściej niż inni. Najedź, by zobaczyć wartość."
+            f"co najmniej {MIN_MINUTES} minut. Dłuższy pasek = częściej niż inni. Najedź, żeby zobaczyć wartość."
         )
         chart_block(title, note, percentile_bars(player), "profile")
 
@@ -94,7 +94,7 @@ def show_recoveries(player):
     own = recoveries[recoveries["player_id"] == first.player_id]
     chart_block(
         f"{first.player_name}: gdzie odbierał piłkę ({len(own)})",
-        "Każdy punkt to odbiór w sezonie. Romb: potem padł strzał w ciągu 15 sekund.",
+        f"Każdy punkt to odbiór w sezonie. Romb: potem padł strzał w ciągu {SHOT_WINDOW} sekund.",
         recovery_map(own),
         "player_recoveries",
     )
@@ -110,7 +110,7 @@ def show_chains():
     with left:
         chart_block(
             "Najczęstsze łańcuchy od odbioru do strzału",
-            "Kolejni zawodnicy przy piłce w akcjach zakończonych strzałem w 15 s. Dokładne powtórki są rzadkie, "
+            f"Kolejni zawodnicy przy piłce w akcjach zakończonych strzałem w {SHOT_WINDOW} s. Dokładne powtórki są rzadkie, "
             "więc to mała próba.",
             chain_bars(shared.head(10)),
             "chains",

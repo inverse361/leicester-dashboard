@@ -11,10 +11,11 @@ from src.ui import chart_block, footer, number_tile, table_block
 def season_matches(scope):
     frame = load("match_summary")
     leicester = frame[frame["team_id"] == LEICESTER_ID].sort_values("match_date")
-    leicester = leicester.assign(match_number=range(1, len(leicester) + 1))
     rivals = frame[["match_id", "team_id", "xg"]].rename(columns={"team_id": "opponent_id", "xg": "rival_xg"})
     matches = leicester.merge(rivals, on=["match_id", "opponent_id"])
-    return matches if scope == "all" else matches[matches["venue"] == scope]
+    if scope != "all":
+        matches = matches[matches["venue"] == scope]
+    return matches.assign(match_number=range(1, len(matches) + 1))
 
 
 def show_tiles(row):

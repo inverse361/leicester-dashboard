@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import compare_bars, league_bars
-from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOWS
+from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WINDOWS
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, route_map
 from src.text import number, percent, place, place_from_top
@@ -16,10 +16,10 @@ def show_tiles():
     counter, ppda = leicester_row("counter_attacks"), leicester_row("ppda")
     tiles = [
         (
-            "Strzał w 15 s po odbiorze",
+            f"Strzał w {SHOT_WINDOW} s po odbiorze",
             percent(shot.value),
             league_detail(percent(shot.league_average), shot.league_rank),
-            "Jaka część odbiorów piłki kończyła się strzałem w ciągu 15 sekund.",
+            f"Jaka część odbiorów piłki kończyła się strzałem w ciągu {SHOT_WINDOW} sekund.",
         ),
         (
             "Czas od odbioru do strzału",
@@ -59,7 +59,7 @@ def show_routes():
     routes = filter_routes(load("recovery_routes", team_id=LEICESTER_ID), ROUTE_FILTERS[label])
     count = routes.groupby(["match_id", "spell_id"]).ngroups
     chart_block(
-        f"Od odbioru do strzału w 15 sekund: {count} akcji",
+        f"Od odbioru do strzału w {SHOT_WINDOW} sekund: {count} akcji",
         "Szara kropka to miejsce odbioru, linia to droga piłki, znak na końcu to strzał lub gol. "
         "Najedź na kropkę, żeby zobaczyć zawodnika i mecz.",
         route_map(routes),
@@ -70,7 +70,7 @@ def show_routes():
 def show_zones():
     chart_block(
         "Z których stref odbiór kończył się groźną akcją",
-        "Procent odbiorów, po których w 15 s był strzał albo wejście w pole karne. Mocniejszy kolor = częściej. "
+        f"Procent odbiorów, po których w {SHOT_WINDOW} s był strzał albo wejście w pole karne. Mocniejszy kolor = częściej. "
         f"Gwiazdka (*) oznacza mniej niż {MIN_ZONE_RECOVERIES} odbiorów, czyli małą próbę.",
         danger_zone_map(leicester_rows("danger_zones")),
         "zones",
@@ -80,10 +80,10 @@ def show_zones():
 def show_league():
     frame = load("shot_after_recovery")
     season = frame[
-        (frame["scope"] == "all") & (frame["definition"] == "pełna") & (frame["window_seconds"] == 15)
+        (frame["scope"] == "all") & (frame["definition"] == "pełna") & (frame["window_seconds"] == SHOT_WINDOW)
     ]
     chart_block(
-        "Strzał w 15 s po odbiorze: cała liga",
+        f"Strzał w {SHOT_WINDOW} s po odbiorze: cała liga",
         "Dłuższy pasek to większa część odbiorów zamieniona w szybki strzał. Niebieski pasek to Leicester, jasnoszary to średnia ligi.",
         league_bars(season),
         "league",
@@ -93,7 +93,7 @@ def show_league():
 def show_windows():
     rows = [shot_row(window=window) for window in SHOT_WINDOWS]
     chart_block(
-        "Czy wynik zależy od progu 15 sekund?",
+        f"Czy wynik zależy od progu {SHOT_WINDOW} sekund?",
         "Miejsce Leicester w lidze przy różnych progach: "
         + ", ".join(f"{row.window_seconds} s: {int(row.league_rank)}." for row in rows)
         + " Wniosek się nie zmienia.",
@@ -130,8 +130,8 @@ def venue_row(label, loader, text):
 
 def show_venues():
     rows = [
-        venue_row("Strzał w 15 s po odbiorze", shot_row, percent),
-        venue_row("Groźna akcja w 15 s po odbiorze", lambda s: leicester_row("danger_after_recovery", s), percent),
+        venue_row(f"Strzał w {SHOT_WINDOW} s po odbiorze", shot_row, percent),
+        venue_row(f"Groźna akcja w {SHOT_WINDOW} s po odbiorze", lambda s: leicester_row("danger_after_recovery", s), percent),
         venue_row("Czas od odbioru do strzału", lambda s: leicester_row("time_to_shot", s), seconds),
         venue_row("Udział xG z kontrataków", lambda s: leicester_row("counter_attacks", s), percent),
         venue_row("PPDA", lambda s: leicester_row("ppda", s), number),
@@ -142,6 +142,12 @@ def show_venues():
         pd.DataFrame(rows).set_index("Miara"),
         "venues",
     )
+
+
+def deep_ranks_text():
+    frame = load("deep_danger_windows")
+    leicester = frame[frame["team_id"] == LEICESTER_ID]
+    return ", ".join(f"{row.window_seconds} s: {int(row.league_rank)}." for row in leicester.itertuples())
 
 
 def show_conclusions():
@@ -160,7 +166,7 @@ def show_conclusions():
             (
                 "Byli groźni nawet po odbiorze pod własną bramką",
                 f"Po odbiorze we własnej tercji groźna akcja w {percent(deep.value)} przypadków, "
-                f"średnia ligi {percent(deep.league_average)} ({place(deep.league_rank)}).",
+                f"średnia ligi {percent(deep.league_average)}. Miejsce w lidze przy różnych progach: {deep_ranks_text()}",
             ),
             (
                 "Dużo kontr, a mało wysokiego pressingu",

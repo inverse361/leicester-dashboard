@@ -1,7 +1,7 @@
 import streamlit as st
 
 from src.charts import compare_bars
-from src.config import BLUE, LEICESTER_ID, MIN_ZONE_RECOVERIES, MUTED, ORANGE
+from src.config import BLUE, LEICESTER_ID, MIN_ZONE_RECOVERIES, MUTED, ORANGE, SHOT_WINDOW
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, entry_zone_map, flipped_zones
 from src.text import number, percent, place, place_from_top
@@ -35,7 +35,7 @@ def threats():
     return [
         (
             "Szybki strzał zaraz po odbiorze",
-            "Strzał w 15 s po odbiorze. "
+            f"Strzał w {SHOT_WINDOW} s po odbiorze. "
             + against_league(percent(shot.value), percent(shot.league_average), place(shot.league_rank)),
         ),
         (
@@ -136,7 +136,7 @@ def show_maps():
     with left:
         chart_block(
             "Gdzie strata piłki bolała najbardziej",
-            "Boisko z Twojej strony. Procent odbiorów Leicester w danej strefie, po których w 15 s był strzał "
+            f"Boisko z Twojej strony. Procent odbiorów Leicester w danej strefie, po których w {SHOT_WINDOW} s był strzał "
             f"albo wejście w pole karne. Gwiazdka (*): mniej niż {MIN_ZONE_RECOVERIES} odbiorów.",
             danger_zone_map(flipped_zones(leicester_rows("danger_zones")), direction=RIVAL_DIRECTION),
             "loss_zones",

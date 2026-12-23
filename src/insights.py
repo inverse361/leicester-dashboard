@@ -1,3 +1,4 @@
+from src.config import SHOT_WINDOW
 from src.text import compared_to, number, percent, plural
 
 SHOTS = ("strzał", "strzały", "strzałów")
@@ -29,7 +30,7 @@ def xg_conclusion(leicester, rival):
 
 def recovery_conclusion(leicester, season_share):
     share = 100 * leicester.recoveries_to_shot / leicester.recoveries
-    headline = f"Po odbiorach: {plural(leicester.recoveries_to_shot, *SHOTS)} w 15 sekund"
+    headline = f"Po odbiorach: {plural(leicester.recoveries_to_shot, *SHOTS)} w {SHOT_WINDOW} sekund"
     evidence = (
         f"To {percent(share)} z {leicester.recoveries} odbiorów, "
         f"{compared_to(share, season_share)} średnio w sezonie Leicester ({percent(season_share)}). "
@@ -53,7 +54,7 @@ def unusual_candidates():
         "dangerous_recoveries": (
             "Groźnych akcji po odbiorze było {direction} niż zwykle",
             ("więcej", "mniej"),
-            "Strzał albo wejście w pole karne w 15 s po odbiorze: {value}, średnio na mecz {average}.",
+            f"Strzał albo wejście w pole karne w {SHOT_WINDOW} s po odbiorze: {{value}}, średnio na mecz {{average}}.",
         ),
         "rival_shots": (
             "Rywal strzelał {direction} niż zwykle",

@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from src.charts import xg_race
-from src.config import LEICESTER_ID
+from src.config import LEICESTER_ID, SHOT_WINDOW
 from src.insights import match_conclusions
 from src.measures import load
 from src.pitch import recovery_map, shot_map
@@ -34,11 +34,10 @@ def pick_matches(season):
     match_id = first.selectbox(
         "Mecz", match_ids, index=match_ids.index(DEFAULT_MATCH), format_func=labels.get
     )
-    other_ids = [None] + [other for other in match_ids if other != match_id]
     compared_id = second.selectbox(
-        "Porównaj z (opcjonalnie)", other_ids, format_func=lambda other: labels.get(other, "bez porównania")
+        "Porównaj z (opcjonalnie)", [None] + match_ids, format_func=lambda other: labels.get(other, "bez porównania")
     )
-    return [match_id] if compared_id is None else [match_id, compared_id]
+    return [match_id] if compared_id in (None, match_id) else [match_id, compared_id]
 
 
 def match_rows(season, match_id):
@@ -62,7 +61,7 @@ def numbers_table(leicester, rival):
     rows = [
         ("xG", number(leicester.xg, 2), number(rival.xg, 2)),
         ("Strzały", leicester.shots, rival.shots),
-        ("Odbiory zakończone strzałem w 15 s", share_text(leicester), share_text(rival)),
+        (f"Odbiory zakończone strzałem w {SHOT_WINDOW} s", share_text(leicester), share_text(rival)),
         ("xG z tych akcji", number(leicester.recovery_xg, 2), number(rival.recovery_xg, 2)),
         ("Strzały po kontrach", leicester.counter_shots, rival.counter_shots),
         ("PPDA (mniej = ostrzejszy pressing)", number(leicester.ppda), number(rival.ppda)),
@@ -83,7 +82,7 @@ def shot_block(match_id, own_shots, rival_shots, rival):
 def recovery_block(match_id):
     chart_block(
         "Gdzie Leicester odbierało piłkę",
-        "Każdy punkt to odbiór. Romb: po tym odbiorze padł strzał w ciągu 15 sekund.",
+        f"Każdy punkt to odbiór. Romb: po tym odbiorze padł strzał w ciągu {SHOT_WINDOW} sekund.",
         recovery_map(load("recovery_points", match_id=match_id, team_id=LEICESTER_ID)),
         f"recoveries_{match_id}",
     )

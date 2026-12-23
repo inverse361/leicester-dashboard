@@ -17,9 +17,12 @@ def test_recovery_statement_holds_for_every_window_and_definition(connection):
             assert row["league_rank"] <= 3
 
 
-def test_deep_recovery_statement(connection):
-    row = leicester(connection, "recoveries_by_third", side="własne odbiory", third="tercja obronna")
-    assert row["league_rank"] <= 3
+def test_deep_recovery_statement_holds_for_every_window(connection):
+    frame = run_measure(connection, "deep_danger_windows")
+    rows = frame[frame["team_id"] == LEICESTER_ID]
+    assert len(rows) == 3
+    assert (rows["value"] > rows["league_average"]).all()
+    assert (rows["league_rank"] <= 5).all()
 
 
 def test_counters_and_pressing_statement(connection):

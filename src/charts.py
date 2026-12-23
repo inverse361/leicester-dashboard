@@ -150,7 +150,7 @@ def season_bars(matches, height=430):
         )
     ticks = [value for value in (-4, -3, -2, -1, 0, 1, 2, 3, 4, 5) if -limit <= value <= limit]
     figure.update_yaxes(range=[-limit - 0.5, limit], tickvals=ticks, ticktext=[str(abs(tick)) for tick in ticks])
-    figure.update_xaxes(showgrid=False, title="kolejny mecz Leicester", dtick=1 if len(matches) < 20 else 2)
+    figure.update_xaxes(showgrid=False, title="kolejny mecz", dtick=1 if len(matches) < 20 else 2)
     return figure
 
 
