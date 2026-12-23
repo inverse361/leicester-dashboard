@@ -16,6 +16,14 @@ def place_from_top(rank):
     return f"{int(rank)}. najwyższy wynik w lidze"
 
 
+def surname(full_name):
+    return full_name.split(" ", 1)[-1]
+
+
+def surname_chain(names):
+    return " → ".join(surname(name) for name in names.split(" → "))
+
+
 def plural(count, one, few, many):
     count = int(count)
     if count == 1:

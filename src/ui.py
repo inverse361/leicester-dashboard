@@ -9,7 +9,8 @@ CHART_CONFIG = {"displayModeBar": False}
 def page_style():
     st.html(
         f"<style>[class*='st-key-panel_']{{background:{PANEL};border-color:{LINE}}}"
-        ".stMainBlockContainer{padding-top:4rem}</style>"
+        ".stMainBlockContainer{padding-top:4rem}"
+        "@media (max-width:1000px){.stColumn:has([class*='st-key-panel_']){min-width:100%}}</style>"
     )
 
 

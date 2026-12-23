@@ -4,7 +4,7 @@ from src.charts import chain_bars, percentile_bars
 from src.config import BLUE, KEY_PLAYERS, LEICESTER_ID, MIN_MINUTES, SHOT_WINDOW, TEXT
 from src.measures import load
 from src.pitch import recovery_map
-from src.text import number
+from src.text import number, surname, surname_chain
 from src.ui import chart_block, fact_card, footer, table_block
 
 MEASURE_LABELS = {
@@ -102,10 +102,11 @@ def show_recoveries(player):
 
 def show_chains():
     chains = load("player_chains", team_id=LEICESTER_ID)
+    chains["chain"] = chains["chain"].map(surname_chain)
     shared = chains[chains["players_in_chain"] >= 2]
     pairs = shared.groupby(["recovered_by", "shot_by"], as_index=False)[["times", "goals", "xg"]].sum()
     pairs = pairs[pairs["recovered_by"] != pairs["shot_by"]]
-    pairs["chain"] = pairs["recovered_by"] + " … " + pairs["shot_by"]
+    pairs["chain"] = pairs["recovered_by"].map(surname) + " … " + pairs["shot_by"].map(surname)
     left, right = st.columns(2)
     with left:
         chart_block(

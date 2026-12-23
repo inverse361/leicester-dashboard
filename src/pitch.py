@@ -19,6 +19,7 @@ from src.text import number, percent
 
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
+ZONE_FONT = "Source Sans, sans-serif"
 
 
 def rectangle(x0, y0, x1, y1):
@@ -208,11 +209,15 @@ def zone_shape(zone, color, opacity):
     )
 
 
+def zone_text(headline, *details):
+    return f"<b style='font-size:16px'>{headline}</b>" + "".join(f"<br>{detail}" for detail in details)
+
+
 def zone_label(zone, text):
     return dict(
         x=(zone.zone_column + 0.5) * ZONE_WIDTH,
         y=(zone.zone_row + 0.5) * ZONE_HEIGHT,
-        text=text, showarrow=False, font=dict(color=TEXT, size=13),
+        text=text, showarrow=False, font=dict(color=TEXT, size=12, family=ZONE_FONT),
     )
 
 
@@ -245,9 +250,10 @@ def draw_zones(zones, labels, hovers, color, direction, height):
 
 def danger_zone_label(zone):
     warning = "*" if zone.recoveries < MIN_ZONE_RECOVERIES else ""
-    return (
-        f"<b>{percent(zone.value, 0)}{warning}</b><br>{int(zone.dangerous)} z {int(zone.recoveries)}"
-        f"<br>liga {percent(zone.league_average, 0)}"
+    return zone_text(
+        f"{percent(zone.value, 0)}{warning}",
+        f"{int(zone.dangerous)} z {int(zone.recoveries)}",
+        f"liga {percent(zone.league_average, 0)}",
     )
 
 
@@ -272,7 +278,7 @@ def flipped_zones(zones):
 
 
 def entry_zone_map(zones, direction, height=460):
-    labels = [f"<b>{int(zone.value)}</b><br>liga {number(zone.league_average, 0)}" for zone in zones.itertuples()]
+    labels = [zone_text(int(zone.value), f"liga {number(zone.league_average, 0)}") for zone in zones.itertuples()]
     hovers = [
         f"Wejścia rywali w pole karne: {int(zone.value)}<br>Średnia ligi: {number(zone.league_average)}"
         f"<br>Miejsce w lidze: {int(zone.league_rank)}"
