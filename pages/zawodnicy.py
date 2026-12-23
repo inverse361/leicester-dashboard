@@ -146,7 +146,7 @@ st.title("Zawodnicy")
 show_key_players(players)
 st.markdown("### Wybierz zawodnika")
 names = players.drop_duplicates("player_name").sort_values("minutes", ascending=False)["player_name"].tolist()
-chosen = st.selectbox("Zawodnik Leicester", names, index=names.index("N'Golo Kanté"))
+chosen = st.selectbox("Zawodnik Leicester", names, index=names.index("N'Golo Kanté"), filter_mode=None)
 selected = players[players["player_name"] == chosen]
 left, right = st.columns(2, gap="large")
 with left:

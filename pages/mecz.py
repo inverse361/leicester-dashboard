@@ -32,10 +32,11 @@ def pick_matches(season):
     match_ids = list(labels)
     first, second = st.columns(2)
     match_id = first.selectbox(
-        "Mecz", match_ids, index=match_ids.index(DEFAULT_MATCH), format_func=labels.get
+        "Mecz", match_ids, index=match_ids.index(DEFAULT_MATCH), format_func=labels.get, filter_mode=None
     )
     compared_id = second.selectbox(
-        "Porównaj z (opcjonalnie)", [None] + match_ids, format_func=lambda other: labels.get(other, "bez porównania")
+        "Porównaj z (opcjonalnie)", [None] + match_ids,
+        format_func=lambda other: labels.get(other, "bez porównania"), filter_mode=None,
     )
     return [match_id] if compared_id in (None, match_id) else [match_id, compared_id]
 

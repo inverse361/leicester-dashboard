@@ -23,6 +23,7 @@ def page_style():
         f"[data-testid='stCaptionContainer']{{opacity:1}}[data-testid='stCaptionContainer'] p{{color:{MUTED}}}"
         "[data-testid='stTopNavLink']{background:none!important;border-radius:0}"
         f"[data-testid='stTopNavLink'][aria-current='page']{{box-shadow:inset 0 -2px 0 {BLUE}}}"
+        "[data-testid='stSelectbox'] [role='group'] *{cursor:pointer!important}"
         ".js-plotly-plot .nsewdrag{cursor:default!important}"
         "@media (max-width:1000px){.stColumn:has([class*='st-key-panel_']){min-width:100%}}"
         f"{phone_style()}</style>"

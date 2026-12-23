@@ -1,4 +1,5 @@
 import pytest
+from streamlit.proto.SelectWidgetFilterMode_pb2 import FILTER_MODE_NONE
 from streamlit.testing.v1 import AppTest
 
 from src.config import LEICESTER_ID, ROOT
@@ -67,3 +68,10 @@ def test_season_filter_changes_points():
     page = open_page("sezon")
     page.segmented_control[0].set_value("away").run()
     assert not page.exception
+
+
+def test_lists_do_not_accept_typing():
+    for name in ("mecz", "zawodnicy"):
+        lists = open_page(name).selectbox
+        assert len(lists) > 0
+        assert all(box.proto.filter_mode == FILTER_MODE_NONE for box in lists)
