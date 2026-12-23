@@ -1,9 +1,9 @@
 WITH both_sides AS (
-    SELECT scope, match_scopes.team_id, 'own recoveries' AS side, recoveries.x, danger_in_window, shot_in_window, xg_in_window
+    SELECT scope, match_scopes.team_id, 'own recoveries' AS side, recoveries.x, danger_in_window
     FROM match_scopes
     JOIN recoveries USING (match_id, team_id)
     UNION ALL
-    SELECT scope, match_scopes.team_id, 'opponent recoveries' AS side, recoveries.x, danger_in_window, shot_in_window, xg_in_window
+    SELECT scope, match_scopes.team_id, 'opponent recoveries' AS side, recoveries.x, danger_in_window
     FROM match_scopes
     JOIN recoveries
         ON recoveries.match_id = match_scopes.match_id
@@ -19,10 +19,7 @@ team_values AS (
             ELSE 'attacking third'
         END AS third,
         team_id,
-        COUNT(*) AS recoveries,
         COUNT(*) FILTER (WHERE danger_in_window) AS dangerous,
-        COUNT(*) FILTER (WHERE shot_in_window) AS with_shot,
-        SUM(xg_in_window) AS xg,
         100.0 * COUNT(*) FILTER (WHERE danger_in_window) / COUNT(*) AS value
     FROM both_sides
     CROSS JOIN settings

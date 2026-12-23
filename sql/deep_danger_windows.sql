@@ -2,7 +2,6 @@ WITH team_values AS (
     SELECT
         window_seconds,
         team_id,
-        COUNT(*) AS recoveries,
         100.0 * COUNT(*) FILTER (WHERE seconds_to_danger <= window_seconds) / COUNT(*) AS value
     FROM recoveries
     CROSS JOIN shot_windows

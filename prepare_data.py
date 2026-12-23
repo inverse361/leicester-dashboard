@@ -55,14 +55,12 @@ def flatten_event(event, match_id):
         "second_in_period": seconds_from_timestamp(event["timestamp"]),
         "minute": event["minute"],
         "second": event["second"],
-        "duration": event.get("duration"),
         "event_type": event["type"]["name"],
         "possession": event["possession"],
         "possession_team_id": event["possession_team"]["id"],
         "play_pattern": event["play_pattern"]["name"],
         "team_id": event["team"]["id"],
         "player_id": id_of(event.get("player")),
-        "position": name_of(event.get("position")),
         "x": x,
         "y": y,
         "end_x": end_x,
@@ -71,8 +69,6 @@ def flatten_event(event, match_id):
         "sub_type": name_of(details.get("type")),
         "body_part": name_of(details.get("body_part")),
         "xg": details.get("statsbomb_xg"),
-        "recipient_id": id_of(details.get("recipient")),
-        "replacement_id": id_of(details.get("replacement")),
         "recovery_failure": bool(details.get("recovery_failure", False)),
         "is_offensive": bool(details.get("offensive", False)),
         "is_cross": bool(details.get("cross", False)),
@@ -114,8 +110,6 @@ def flatten_player(match_id, team, player):
         "team_id": team["team_id"],
         "player_id": player["player_id"],
         "player_name": clean_name(player["player_nickname"] or player["player_name"]),
-        "full_name": clean_name(player["player_name"]),
-        "jersey_number": player["jersey_number"],
         "sent_off_second": sent_off_second(player["cards"]),
     }
 
@@ -130,8 +124,6 @@ def flatten_stint(match_id, team, player, stint):
         "to_second": seconds_from_clock(stint["to"]) if stint["to"] else None,
         "from_period": stint["from_period"],
         "to_period": stint["to_period"],
-        "start_reason": stint["start_reason"],
-        "end_reason": stint["end_reason"],
     }
 
 

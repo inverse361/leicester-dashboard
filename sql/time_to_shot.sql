@@ -1,5 +1,5 @@
 WITH team_values AS (
-    SELECT scope, team_id, team, COUNT(*) AS recoveries_with_shot, MEDIAN(seconds_to_shot) AS value
+    SELECT scope, team_id, team, MEDIAN(seconds_to_shot) AS value
     FROM recoveries
     JOIN match_scopes USING (match_id, team_id)
     WHERE seconds_to_shot IS NOT NULL

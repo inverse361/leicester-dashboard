@@ -145,21 +145,21 @@ def window_bars(rows, height=300):
     return figure
 
 
-def add_grouped_bar(figure, categories, values, name, color, digits, suffix):
+def add_grouped_bar(figure, categories, values, name, color, digits):
     figure.add_trace(
         go.Bar(
             x=categories, y=values, name=name, marker=dict(color=color),
-            text=[number(value, digits) + suffix for value in values],
+            text=[number(value, digits) for value in values],
             textposition="outside", cliponaxis=False,
             hovertemplate=f"{name}: %{{text}}<extra>%{{x}}</extra>",
         )
     )
 
 
-def compare_bars(categories, first, second, names, colors=(BLUE, AVERAGE), digits=(1, 1), suffix="", height=340):
+def compare_bars(categories, first, second, names, colors=(BLUE, AVERAGE), digits=(1, 1), height=340):
     figure = base_chart(height)
-    add_grouped_bar(figure, categories, first, names[0], colors[0], digits[0], suffix)
-    add_grouped_bar(figure, categories, second, names[1], colors[1], digits[1], suffix)
+    add_grouped_bar(figure, categories, first, names[0], colors[0], digits[0])
+    add_grouped_bar(figure, categories, second, names[1], colors[1], digits[1])
     figure.update_layout(barmode="group", bargroupgap=0.08)
     figure.update_xaxes(showgrid=False)
     figure.update_yaxes(visible=False, range=[0, 1.18 * max(max(first), max(second), 0.1)])

@@ -20,8 +20,6 @@ team_values AS (
         scope,
         match_scopes.team_id,
         team,
-        SUM(passes) AS passes,
-        SUM(actions) AS actions,
         SUM(passes) / SUM(actions) AS value
     FROM match_scopes
     JOIN opponent_passes USING (match_id, opponent_id)
