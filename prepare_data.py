@@ -155,7 +155,7 @@ def read_all_events(match_ids):
 def save(frame, name):
     path = PARQUET_DIR / f"{name}.parquet"
     frame.to_parquet(path, index=False)
-    print(f"{name}: {len(frame)} wierszy, {path.stat().st_size / 1e6:.1f} MB")
+    print(f"{name}: {len(frame)} rows, {path.stat().st_size / 1e6:.1f} MB")
 
 
 def main():

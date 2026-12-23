@@ -57,10 +57,10 @@ def build_tasks(matches):
 def main():
     matches = download_matches()
     tasks = build_tasks(matches)
-    print(f"Mecze: {len(matches)}, pliki do sprawdzenia: {len(tasks)}")
+    print(f"Matches: {len(matches)}, files to check: {len(tasks)}")
     with ThreadPoolExecutor(max_workers=DOWNLOAD_WORKERS) as pool:
         results = list(pool.map(lambda task: download_file(*task), tasks))
-    print(f"Pobrane: {results.count('downloaded')}, pominiete: {results.count('skipped')}")
+    print(f"Downloaded: {results.count('downloaded')}, skipped: {results.count('skipped')}")
 
 
 if __name__ == "__main__":
