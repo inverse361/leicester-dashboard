@@ -1,40 +1,41 @@
-# Leicester 2015/16 · Hub drużyny
+# Leicester 2015/16 · Team hub
 
-Aplikacja analityczna o mistrzowskim sezonie Leicester City. Odpowiada na jedno pytanie:
-**co wyróżniało Leicester w sezonie 2015/16 i jak się przygotować na grę przeciwko niemu?**
+An analysis app about Leicester City's title-winning season. It answers one question:
+**what set Leicester apart in 2015/16, and how do you prepare to play against them?**
 
-Zamiast podstawowych statystyk pokazuje własne miary łączące zdarzenia, przede wszystkim to, co działo się
-w pierwszych sekundach po odbiorze piłki. Każda miara drużynowa ma obok średnią ligi i miejsce wśród 20 drużyn.
+Instead of basic statistics it uses custom measures that link events together, above all what happened in the
+first seconds after the ball was won. Every team measure is shown next to the league average and the rank among
+the 20 teams. The interface is available in English and Polish.
 
-![Styl gry](docs/img/styl_gry.png)
+![Style of play](docs/img/style.png)
 
-## Co wyszło z danych
+## What the data shows
 
-- 7,7% odbiorów Leicester kończyło się strzałem w 15 sekund (średnia ligi 6,2%, 2. miejsce).
-- W 15 sekund po odbiorze padło 30 z 68 goli Leicester w sezonie, najwięcej w lidze.
-- Kontrataków było 2,5 na mecz (średnia 1,8, najwięcej w lidze), a pressing należał do łagodniejszych
-  (PPDA 13,4, 15. miejsce).
-- Rywale mieli przeciwko Leicester 165 celnych dośrodkowań, najwięcej w lidze.
+- 7.7% of Leicester's ball recoveries ended in a shot within 15 seconds (league average 6.2%, 2nd).
+- 30 of Leicester's 68 goals came within 15 seconds of a recovery, the most in the league.
+- They had 2.5 counter-attacks per match (average 1.8, the most in the league), while their pressing was among
+  the less intense (PPDA 13.4, 15th).
+- Opponents completed 165 accurate crosses against Leicester, the most in the league.
 
-## Ekrany
+## Screens
 
-| Ekran | Na jakie pytanie odpowiada |
+| Screen | The question it answers |
 |---|---|
-| Styl gry | Co Leicester robiło inaczej niż reszta ligi? |
-| Jak grać przeciwko | Na co uważać, gdzie szukać szans i jaki z tego plan? |
-| Zawodnicy | Kto odbierał, kto kończył akcje i jak wypadał na tle ligi? |
-| Sezon | Jak wyglądały wyniki i xG, u siebie i na wyjeździe? |
-| Mecz | Co wydarzyło się w wybranym meczu i czym różnił się od innego? |
+| Style of play | What did Leicester do differently from the rest of the league? |
+| How to play them | What to watch out for, where to look for chances and what plan follows from that? |
+| Players | Who won the ball, who finished the attacks and how do they compare with the league? |
+| Season | What did results and xG look like, at home and away? |
+| Match | What happened in a chosen match and how did it differ from another one? |
 
-![Jak grać przeciwko](docs/img/jak_grac_przeciwko.png)
-![Zawodnicy](docs/img/zawodnicy.png)
-![Sezon](docs/img/sezon.png)
-![Mecz](docs/img/mecz.png)
+![How to play them](docs/img/opponent.png)
+![Players](docs/img/players.png)
+![Season](docs/img/season.png)
+![Match](docs/img/match.png)
 
-## Jak uruchomić
+## How to run it
 
-Potrzebny jest Python 3.12 lub nowszy (projekt sprawdzony na 3.15) i około 2 GB wolnego miejsca.
-Polecenia dla PowerShell, w folderze projektu:
+You need Python 3.12 or newer (tested on 3.15) and about 2 GB of free disk space.
+Commands for PowerShell, in the project folder:
 
 ```powershell
 py -m venv .venv
@@ -44,54 +45,46 @@ py -m venv .venv
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Gotowa strona to jeden plik `index.html`, wystarczy go otworzyć w przeglądarce. Ma te same ekrany, listy
-i filtry co aplikacja, ale nie potrzebuje Pythona
-(tylko internetu, bo bibliotekę Plotly pobiera z sieci). Po zmianie w kodzie lub danych buduje się ją od nowa:
+The ready-made page is a single file, `index.html`: just open it in a browser. It has the same screens, lists,
+filters and languages as the app, but does not need Python (only an internet connection, because the Plotly
+library is loaded from the web). After a change in the code or data, build it again:
 
 ```powershell
 .venv\Scripts\python.exe build.py
 ```
 
-Dane pobiera się tylko raz. Przerwane pobieranie można uruchomić ponownie, gotowe pliki zostaną pominięte.
+The data is downloaded only once. An interrupted download can be started again, finished files are skipped.
 
-Testy:
+Tests:
 
 ```powershell
 .venv\Scripts\python.exe -m pytest
 ```
 
-## Jak to jest zbudowane
+## How it is built
 
 ```
-download_data.py     pobiera pliki JSON całej ligi
-prepare_data.py      zamienia JSON na cztery pliki Parquet
-sql/                 tabele pośrednie i miary, jeden plik na miarę
-src/                 konfiguracja progów, baza, rysowanie, wnioski
-src/screens/         treść pięciu ekranów, wspólna dla aplikacji i strony
-app.py, pages/       aplikacja Streamlit
-build.py             zapisuje te same ekrany do index.html (szablon w template.html)
-assets/, static/     style, skrypt strony, ikony i czcionka Afacad (licencja OFL)
-tests/               testy danych, miar, wniosków, ekranów i strony
-docs/METODA.md       definicje miar i ograniczenia
+download_data.py     downloads the JSON files for the whole league
+prepare_data.py      turns the JSON into four Parquet files
+sql/                 intermediate tables and measures, one file per measure
+src/                 thresholds, database, drawing, findings
+src/screens/         content of the five screens, shared by the app and the page
+translations/        Polish version of every text
+app.py, pages/       Streamlit app
+build.py             writes the same screens to index.html (layout in template.html)
+assets/, static/     styles, page script, icons and the Afacad font (OFL licence)
+tests/               tests of the data, measures, findings, screens, translations and page
+docs/METHOD.md       definitions of the measures and limitations
 ```
 
-Python i pandas przygotowują dane, DuckDB liczy miary w SQL, Plotly rysuje boiska i wykresy.
+Python and pandas prepare the data, DuckDB calculates the measures in SQL, Plotly draws the pitches and charts.
 
-## Źródło danych
+## Data source
 
-Dane: [StatsBomb Open Data](https://github.com/statsbomb/open-data), Premier League 2015/16.
+Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data), Premier League 2015/16.
 
 <img src="assets/statsbomb_logo.png" alt="StatsBomb" width="220">
 
-Dane są własnością StatsBomb i podlegają umowie z pliku LICENSE.pdf w ich repozytorium. To repozytorium ich
-nie zawiera, każdy pobiera je sam ze źródła. Projekt jest niekomercyjny, a wnioski są własne i nie są
-stanowiskiem StatsBomb.
-
-## English summary
-
-An interactive scouting hub about Leicester City's 2015/16 title season, built on StatsBomb open event data
-for all 380 Premier League matches. Custom metrics, written in SQL (DuckDB), measure what happens in the
-seconds after a ball recovery and compare Leicester with the other 19 teams. Leicester turned 7.7% of
-recoveries into a shot within 15 seconds (league average 6.2%, 2nd) and scored 30 of their 68 goals that way,
-the most in the league. The same screens run as a Streamlit app and as a static page (`index.html`)
-built by `build.py`. Stack: Python, pandas, DuckDB, Streamlit, Plotly, pytest. The interface is in Polish.
+The data belongs to StatsBomb and is covered by the agreement in LICENSE.pdf in their repository. This repository
+does not contain it, everyone downloads it from the source. The project is non-commercial, and the findings are
+my own, not the views of StatsBomb.
