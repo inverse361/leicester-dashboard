@@ -44,6 +44,14 @@ py -m venv .venv
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
+Gotowa strona to jeden plik `index.html`, wystarczy go otworzyć w przeglądarce. Ma te same ekrany, listy
+i filtry co aplikacja, ale nie potrzebuje Pythona
+(tylko internetu, bo bibliotekę Plotly pobiera z sieci). Po zmianie w kodzie lub danych buduje się ją od nowa:
+
+```powershell
+.venv\Scripts\python.exe build.py
+```
+
 Dane pobiera się tylko raz. Przerwane pobieranie można uruchomić ponownie, gotowe pliki zostaną pominięte.
 
 Testy:
@@ -59,9 +67,11 @@ download_data.py     pobiera pliki JSON całej ligi
 prepare_data.py      zamienia JSON na cztery pliki Parquet
 sql/                 tabele pośrednie i miary, jeden plik na miarę
 src/                 konfiguracja progów, baza, rysowanie, wnioski
-app.py, pages/       aplikacja Streamlit, pięć ekranów
-assets/, static/     styl strony, ikony i czcionka Afacad (licencja OFL)
-tests/               testy danych, miar, wniosków i ekranów
+src/screens/         treść pięciu ekranów, wspólna dla aplikacji i strony
+app.py, pages/       aplikacja Streamlit
+build.py             zapisuje te same ekrany do index.html (szablon w template.html)
+assets/, static/     style, skrypt strony, ikony i czcionka Afacad (licencja OFL)
+tests/               testy danych, miar, wniosków, ekranów i strony
 docs/METODA.md       definicje miar i ograniczenia
 ```
 
@@ -83,4 +93,5 @@ An interactive scouting hub about Leicester City's 2015/16 title season, built o
 for all 380 Premier League matches. Custom metrics, written in SQL (DuckDB), measure what happens in the
 seconds after a ball recovery and compare Leicester with the other 19 teams. Leicester turned 7.7% of
 recoveries into a shot within 15 seconds (league average 6.2%, 2nd) and scored 30 of their 68 goals that way,
-the most in the league. Stack: Python, pandas, DuckDB, Streamlit, Plotly, pytest. The interface is in Polish.
+the most in the league. The same screens run as a Streamlit app and as a static page (`index.html`)
+built by `build.py`. Stack: Python, pandas, DuckDB, Streamlit, Plotly, pytest. The interface is in Polish.

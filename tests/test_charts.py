@@ -1,10 +1,10 @@
 import pandas as pd
 
-from src.charts import league_bars, xg_race
+from src.charts import league_bars, without_zoom, xg_race
+from src.components import strip_position
 from src.config import LEICESTER_ID
 from src.database import run_measure
 from src.pitch import ZONE_WIDTH, danger_zone_map, entry_zone_map, shot_map
-from src.ui import strip_position, without_zoom
 
 
 def test_league_bars_show_values_from_zero():

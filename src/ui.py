@@ -1,11 +1,9 @@
 import streamlit as st
 
-from src.config import BLUE, DOT, GREEN, LINE, MUTED, NAV, NAV_LINE, PANEL, ROOT, TEXT
-from src.text import place
+from src.config import NO_COMPARISON, ROOT, SOURCE_NOTE, WIDE_CHARTS
+from src.style import style_sheet
 
 CHART_CONFIG = {"displayModeBar": False}
-STYLE = (ROOT / "assets" / "style.css").read_text(encoding="utf-8")
-WIDE_CHARTS = {"league": 420, "profile": 460, "conceded": 560, "matches": 900}
 
 
 def phone_style():
@@ -17,98 +15,93 @@ def phone_style():
 
 
 def page_style():
-    colors = dict(
-        panel=PANEL, nav=NAV, line=LINE, text=TEXT, muted=MUTED, dot=DOT, blue=BLUE, green=GREEN, **{"nav-line": NAV_LINE}
-    )
-    variables = "".join(f"--{name}:{color};" for name, color in colors.items())
-    st.html(f"<style>:root{{{variables}}}{STYLE}{phone_style()}</style>")
+    st.html(f"<style>{style_sheet('common.css', 'streamlit.css')}{phone_style()}</style>")
 
 
-def without_zoom(figure):
-    figure.update_xaxes(fixedrange=True)
-    figure.update_yaxes(fixedrange=True)
-    return figure.update_layout(dragmode=False)
+def show_panel(block, draw):
+    with st.container(border=True, key=f"panel_{block['key']}"):
+        st.markdown(f"#### {block['title']}")
+        draw()
+        st.caption(block["note"])
 
 
-def chart_block(title, how_to_read, figure, key):
-    with st.container(border=True, key=f"panel_{key}"):
-        st.markdown(f"#### {title}")
-        st.plotly_chart(without_zoom(figure), theme=None, config=CHART_CONFIG, key=key)
-        st.caption(how_to_read)
-
-
-def table_block(title, how_to_read, frame, key):
-    with st.container(border=True, key=f"panel_{key}"):
-        st.markdown(f"#### {title}")
-        st.table(frame)
-        st.caption(how_to_read)
-
-
-def number_tile(label, value, detail, explanation, strip=""):
-    return (
-        f"<div><div class='quiet'>{label}</div><strong>{value}</strong>{strip}"
-        f"<div>{detail}</div><div class='quiet note'>{explanation}</div></div>"
+def show_chart(block):
+    show_panel(
+        block, lambda: st.plotly_chart(block["figure"], theme=None, config=CHART_CONFIG, key=block["key"])
     )
 
 
-def number_row(tiles):
-    st.html(f"<div class='numbers'>{''.join(number_tile(*tile) for tile in tiles)}</div>")
+def show_table(block):
+    show_panel(block, lambda: st.table(block["frame"]))
 
 
-def strip_position(value, values, lower_is_better):
-    share = 100 * (value - min(values)) / (max(values) - min(values))
-    return 100 - share if lower_is_better else share
+def show_columns(block):
+    for column, blocks in zip(st.columns(len(block["parts"]), gap=block["gap"]), block["parts"]):
+        with column:
+            show(blocks)
 
 
-def strip_mark(position, title, kind=""):
-    return f"<span class='{kind}' title='{title}' style='left:{position:.1f}%'></span>"
-
-
-def league_strip(teams, lower_is_better):
-    values = [value for _, value, _ in teams]
-    spots = [strip_position(value, values, lower_is_better) for value in values]
-    others = [strip_mark(spot, title) for spot, (title, _, ours) in zip(spots, teams) if not ours]
-    own = [strip_mark(spot, title, "own") for spot, (title, _, ours) in zip(spots, teams) if ours]
-    average = strip_mark(sum(spots) / len(spots), "średnia ligi", "average")
-    return f"<div class='strip'>{''.join(others)}{average}{''.join(own)}</div>"
-
-
-def league_detail(average_text, rank):
-    return f"średnia ligi {average_text} · {place(rank)}"
-
-
-def fact(headline, evidence):
-    st.html(f"<div class='fact'><b>{headline}</b><p class='quiet'>{evidence}</p></div>")
-
-
-def player_card(name, role, sentence, measures):
-    rows = "".join(
-        f"<div class='score'><span>{label}</span><b class='{'high' if strong else ''}'>{text}</b></div>"
-        for label, text, strong in measures
+def show_buttons(block):
+    options = block["options"]
+    chosen = st.segmented_control(
+        block["label"], list(options), default=block["default"], required=True, format_func=options.get
     )
-    return f"<div><h5>{name}</h5><div class='quiet'>{role}</div><p>{sentence}</p>{rows}</div>"
+    show(block["make"](chosen))
 
 
-def card_grid(cards):
-    st.html(f"<div class='players'>{''.join(cards)}</div>")
-
-
-def conclusions(items, note, heading="##"):
-    st.markdown(f"{heading} Trzy wnioski")
-    st.html(
-        "".join(
-            f"<div class='row'><b>{headline}</b><div class='quiet'>{evidence}</div></div>"
-            for headline, evidence in items
-        )
+def show_select(block):
+    options = block["options"]
+    keys = list(options)
+    chosen = st.selectbox(
+        block["label"], keys, index=keys.index(block["default"]), format_func=options.get, filter_mode=None
     )
-    st.caption(note)
+    show(block["make"](chosen))
+
+
+def show_compare(block):
+    options = block["options"]
+    keys = list(options)
+    first, second = st.columns(2)
+    chosen = first.selectbox(
+        block["labels"][0], keys, index=keys.index(block["default"]), format_func=options.get, filter_mode=None
+    )
+    other = second.selectbox(
+        block["labels"][1], [None] + keys, format_func=lambda key: options.get(key, NO_COMPARISON), filter_mode=None
+    )
+    if other in (None, chosen):
+        show(block["make"](chosen, "single"))
+        return
+    for column, key in zip(st.columns(2, gap="medium"), (chosen, other)):
+        with column:
+            show(block["make"](key, "pair"))
+
+
+SHOW = {
+    "title": lambda block: st.title(block["text"]),
+    "heading": lambda block: st.markdown(f"{'#' * block['level']} {block['text']}"),
+    "note": lambda block: st.caption(block["text"]),
+    "html": lambda block: st.html(block["text"]),
+    "chart": show_chart,
+    "table": show_table,
+    "columns": show_columns,
+    "buttons": show_buttons,
+    "select": show_select,
+    "compare": show_compare,
+}
+
+
+def show(blocks):
+    for block in blocks:
+        SHOW[block["kind"]](block)
 
 
 def footer():
     st.divider()
     logo, text = st.columns([1, 5], vertical_alignment="center")
     logo.image(str(ROOT / "assets" / "statsbomb_logo.png"), width=170)
-    text.caption(
-        "Źródło danych: StatsBomb Open Data, Premier League 2015/16. "
-        "Analiza i wnioski są własne i nie są stanowiskiem StatsBomb. Projekt niekomercyjny."
-    )
+    text.caption(SOURCE_NOTE)
+
+
+def show_screen(blocks):
+    show(blocks)
+    footer()

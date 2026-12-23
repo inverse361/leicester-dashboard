@@ -212,3 +212,9 @@ def chain_bars(chains, height=360):
         ordered[["goals", "xg"]].assign(xg=[number(value, 2) for value in ordered["xg"]]),
     )
     return figure
+
+
+def without_zoom(figure):
+    figure.update_xaxes(fixedrange=True)
+    figure.update_yaxes(fixedrange=True)
+    return figure.update_layout(dragmode=False)

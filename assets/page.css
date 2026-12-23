@@ -1,0 +1,103 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; overflow-y: scroll; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 65% 18% at 82% 12%, rgba(31, 76, 120, .28), transparent 72%),
+    radial-gradient(ellipse 48% 16% at 0% 42%, rgba(25, 65, 103, .17), transparent 72%),
+    radial-gradient(ellipse 60% 15% at 35% 98%, rgba(27, 63, 98, .14), transparent 72%),
+    var(--background);
+  color: var(--text);
+  font: 16px/1.6 Afacad, system-ui, sans-serif;
+}
+main, footer { max-width: calc(1120px + 3rem); margin: 0 auto; padding: 0 1.5rem; }
+h1, h2, h3, h4 { margin: 0; font-weight: 650; letter-spacing: -.025em; line-height: 1.15; }
+h1 { max-width: 20ch; padding: 4rem 0 2.2rem; color: var(--green); font-size: clamp(2.4rem, 5vw, 4rem); text-wrap: balance; }
+h2 { padding: 2rem 0 1rem; font-size: clamp(1.8rem, 3.5vw, 2.5rem); }
+h3 { padding: .5rem 0 1rem; font-size: 1.9rem; }
+h4 { font-size: 1.25rem; line-height: 1.3; }
+a { color: var(--green); }
+p.note { margin: 1rem 0; color: var(--muted); }
+h2 + p.note { margin-top: 0; }
+
+nav { position: sticky; z-index: 5; top: 0; padding: 18px 1rem 0; pointer-events: none; }
+nav div {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6px;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--nav-line);
+  border-radius: 999px;
+  background: var(--nav);
+  pointer-events: auto;
+}
+nav a { padding: .55rem .9rem; border-radius: 999px; color: var(--text); line-height: 1.6; text-decoration: none; white-space: nowrap; }
+nav a:hover { background: var(--panel); }
+nav a[aria-current] { background: var(--text); color: var(--nav); font-weight: 650; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+.columns.medium { gap: 32px; }
+.columns .fact { padding-bottom: 16px; }
+.panel { min-width: 0; margin-bottom: 16px; padding: 24px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.panel p.note { margin: 12px 0 0; }
+.scroll { margin-top: 12px; overflow-x: auto; overflow-y: hidden; }
+.js-plotly-plot .nsewdrag { cursor: default !important; }
+
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: .3rem .5rem; border: 1px solid var(--nav-line); text-align: left; }
+th { color: var(--muted); font-weight: 400; }
+td:first-child { color: var(--muted); }
+
+.lists { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.list { display: block; font-size: .9rem; }
+.list select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 4px 0 16px;
+  padding: 0 .6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.buttons { display: flex; margin: 0 0 16px; padding: 0; border: 0; font-size: .9rem; }
+.buttons legend { padding: 0 0 4px; }
+.buttons label { margin-right: -1px; cursor: pointer; }
+.buttons input { position: absolute; opacity: 0; }
+.buttons span { display: block; padding: .25rem 1rem; border: 1px solid var(--line); }
+.buttons label:first-of-type span { border-radius: 4px 0 0 4px; }
+.buttons label:last-of-type span { border-radius: 0 4px 4px 0; }
+.buttons span:hover { background: var(--panel); }
+.buttons input:checked + span { position: relative; border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); color: var(--green); }
+.buttons input:focus-visible + span { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.pair .columns { display: block; }
+
+footer { display: flex; align-items: center; gap: 32px; margin-top: 48px; padding-bottom: 48px; }
+footer img { flex: none; height: auto; }
+footer p { margin: 0; color: var(--muted); }
+main::after { content: ""; display: block; margin: 48px 0 0; border-top: 1px solid var(--line); }
+
+@media (max-width: 1000px) {
+  .columns { display: block; }
+}
+@media (max-width: 640px) {
+  main, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+  h1 { padding-top: 2.5rem; }
+  nav { padding: 10px .75rem 0; }
+  .panel { padding: 16px; }
+  .chart { min-width: var(--wide); }
+  .lists { grid-template-columns: 1fr; gap: 0; }
+  .pair { display: block; }
+  footer { flex-direction: column; align-items: flex-start; gap: 16px; }
+}

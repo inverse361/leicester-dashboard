@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="Co wyróżniało Leicester City w mistrzowskim sezonie 2015/16 i jak się przygotować na grę przeciwko niemu.">
+<link rel="icon" href="{{icon}}">
+<script defer src="https://cdn.plot.ly/plotly-basic-{{plotly}}.min.js"></script>
+<style>
+@font-face { font-family: Afacad; font-weight: 400 700; src: url({{font_latin_ext}}) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
+@font-face { font-family: Afacad; font-weight: 400 700; src: url({{font_latin}}) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+{{style}}
+</style>
+</head>
+<body>
+<nav aria-label="Ekrany"><div>{{navigation}}</div></nav>
+<main>
+<p class="problem" hidden>Nie udało się wczytać wykresów. Sprawdź połączenie z internetem i odśwież stronę.</p>
+{{screens}}
+</main>
+<footer>
+<img src="{{logo}}" alt="StatsBomb" width="170">
+<p>{{source}} Kod i SQL: <a href="https://github.com/inverse361/leicester-dashboard">github.com/inverse361/leicester-dashboard</a></p>
+</footer>
+<script id="charts" type="application/json">{{charts}}</script>
+<script>
+{{script}}
+</script>
+</body>
+</html>

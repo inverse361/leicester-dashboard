@@ -1,0 +1,24 @@
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 24px; margin-bottom: 1rem; }
+.numbers > div { padding-top: 16px; border-top: 1px solid var(--line); }
+.numbers strong { display: block; margin: 4px 0; font-size: 1.8rem; font-weight: 650; line-height: 1.5; }
+.quiet { color: var(--muted); }
+.numbers .quiet + .quiet, .numbers .note { font-size: .9rem; line-height: 1.45; }
+
+.strip { position: relative; height: 28px; margin: 4px 8px; }
+.strip::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line); }
+.strip span { position: absolute; top: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); transform: translate(-50%, -50%); }
+.strip .average { width: 2px; height: 22px; border-radius: 0; background: var(--text); }
+.strip .own { width: 15px; height: 15px; background: var(--blue); }
+
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--line); }
+.row b, .fact b { font-size: 1.15rem; font-weight: 650; line-height: 1.35; }
+.fact { padding-top: 14px; border-top: 1px solid var(--line); }
+.fact p { margin: 4px 0 0; line-height: 1.5; }
+
+.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.players > div { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.players h5 { margin: 0; padding: 0; font-size: 1.25rem; font-weight: 650; line-height: 1.25; }
+.players p { flex: 1; margin: 10px 0; line-height: 1.45; }
+.players .score { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+.players .score b { color: var(--muted); font-size: 1.35rem; font-weight: 650; }
+.players .score .high { color: var(--blue); }

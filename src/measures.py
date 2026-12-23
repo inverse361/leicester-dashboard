@@ -1,17 +1,21 @@
-import streamlit as st
+from functools import lru_cache
 
 from src.config import LEICESTER_ID, SHOT_WINDOW
 from src.database import connect, run_measure
 
 
-@st.cache_resource(show_spinner="Liczę miary dla całej ligi...")
+@lru_cache
 def get_connection():
     return connect()
 
 
-@st.cache_data(show_spinner=False)
+@lru_cache(maxsize=512)
+def cached_measure(name, parameters):
+    return run_measure(get_connection(), name, dict(parameters))
+
+
 def load(name, **parameters):
-    return run_measure(get_connection(), name, parameters)
+    return cached_measure(name, tuple(parameters.items())).copy()
 
 
 def leicester_rows(name, scope="all"):
