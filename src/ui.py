@@ -1,0 +1,75 @@
+import streamlit as st
+
+from src.config import BLUE, LINE, MUTED, PANEL, ROOT, TEXT
+from src.text import place
+
+CHART_CONFIG = {"displayModeBar": False}
+
+
+def page_style():
+    st.html(
+        f"<style>[class*='st-key-panel_']{{background:{PANEL};border-color:{LINE}}}"
+        ".stMainBlockContainer{padding-top:4rem}</style>"
+    )
+
+
+def chart_block(title, how_to_read, figure, key):
+    with st.container(border=True, key=f"panel_{key}"):
+        st.markdown(f"#### {title}")
+        st.caption(how_to_read)
+        st.plotly_chart(figure, theme=None, config=CHART_CONFIG, key=key)
+
+
+def table_block(title, how_to_read, frame, key):
+    with st.container(border=True, key=f"panel_{key}"):
+        st.markdown(f"#### {title}")
+        st.caption(how_to_read)
+        st.table(frame)
+
+
+def card(content, accent=LINE):
+    style = (
+        f"background:{PANEL};border:1px solid {LINE};border-left:4px solid {accent};border-radius:8px;"
+        f"padding:14px 16px;color:{TEXT};height:100%;box-sizing:border-box;margin-bottom:4px"
+    )
+    st.html(f"<div style='{style}'>{content}</div>")
+
+
+def number_tile(label, value, detail, explanation):
+    card(
+        f"<div style='font-size:15px;color:{MUTED}'>{label}</div>"
+        f"<div style='font-size:42px;font-weight:700;line-height:1.2'>{value}</div>"
+        f"<div style='font-size:15px'>{detail}</div>"
+        f"<div style='font-size:13px;color:{MUTED};margin-top:6px'>{explanation}</div>",
+        BLUE,
+    )
+
+
+def league_detail(average_text, rank):
+    return f"średnia ligi {average_text} · {place(rank)}"
+
+
+def fact_card(headline, evidence, accent):
+    card(
+        f"<div style='font-size:17px;font-weight:600;line-height:1.35'>{headline}</div>"
+        f"<div style='font-size:14px;color:{MUTED};margin-top:8px;line-height:1.45'>{evidence}</div>",
+        accent,
+    )
+
+
+def conclusions(items, note):
+    st.markdown("#### Trzy wnioski")
+    for column, (headline, evidence) in zip(st.columns(len(items)), items):
+        with column:
+            fact_card(headline, evidence, BLUE)
+    st.caption(note)
+
+
+def footer():
+    st.divider()
+    logo, text = st.columns([1, 5], vertical_alignment="center")
+    logo.image(str(ROOT / "assets" / "statsbomb_logo.png"), width=170)
+    text.caption(
+        "Źródło danych: StatsBomb Open Data, Premier League 2015/16. "
+        "Analiza i wnioski są własne i nie są stanowiskiem StatsBomb. Projekt niekomercyjny."
+    )

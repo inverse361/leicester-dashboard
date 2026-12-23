@@ -29,6 +29,17 @@ PPDA_PASS_MAX_X = 72
 
 ZONE_COLUMNS = 6
 ZONE_ROWS = 3
-MIN_ZONE_RECOVERIES = 60
+MIN_ZONE_RECOVERIES = 40
 
 MIN_MINUTES = 900
+
+BACKGROUND = "#0e1320"
+PANEL = "#161e2f"
+LINE = "#33405c"
+TEXT = "#e8ecf4"
+MUTED = "#9aa6bd"
+BLUE = "#4c8dff"
+ORANGE = "#ff9f43"
+
+SCOPE_NAMES = {"all": "Wszystkie", "home": "Dom", "away": "Wyjazd"}
+KEY_PLAYERS = ["Jamie Vardy", "Riyad Mahrez", "N'Golo Kanté", "Danny Drinkwater", "Wes Morgan"]
