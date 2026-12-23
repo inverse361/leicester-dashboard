@@ -5,10 +5,10 @@ from src.config import (
     BACKGROUND,
     BLUE,
     FONT,
+    GREEN,
     LINE,
     MIN_ZONE_RECOVERIES,
     MUTED,
-    ORANGE,
     PANEL,
     PITCH_LENGTH,
     PITCH_WIDTH,
@@ -55,12 +55,12 @@ def draw_pitch(height=460, direction="Kierunek ataku Leicester →", labels=None
         annotations=labels or [direction_label(direction, 60, "center")],
         height=height,
         margin=dict(l=4, r=4, t=4, b=4),
-        paper_bgcolor=BACKGROUND,
-        plot_bgcolor=BACKGROUND,
+        paper_bgcolor=PANEL,
+        plot_bgcolor=PANEL,
         font=dict(color=TEXT, size=14, family=FONT),
         separators=", ",
         legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.01, yanchor="top"),
-        hoverlabel=dict(bgcolor=PANEL, font=dict(color=TEXT)),
+        hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
     )
     figure.update_xaxes(range=[-3, 123], visible=False, constrain="domain")
     figure.update_yaxes(range=[82, -8], visible=False, scaleanchor="x", scaleratio=1, constrain="domain")
@@ -93,7 +93,7 @@ def add_shots(figure, shots, name, color):
                 size=9 + 32 * missed["xg"] ** 0.5,
                 color=color,
                 opacity=0.45,
-                line=dict(color=BACKGROUND, width=1.5),
+                line=dict(color=PANEL, width=1.5),
             ),
         )
     )
@@ -101,7 +101,7 @@ def add_shots(figure, shots, name, color):
     add_goals(figure, goals["x"], goals["y"], shot_hover(goals), f"{name}: gol", color, sizes, sizes)
 
 
-def shot_map(leicester_shots, rival_shots, rival_name, height=460):
+def shot_map(leicester_shots, rival_shots, rival_name, height=430):
     labels = [
         direction_label(f"← {rival_name}", 0, "left"),
         direction_label("Leicester →", 120, "right"),
@@ -109,7 +109,7 @@ def shot_map(leicester_shots, rival_shots, rival_name, height=460):
     figure = draw_pitch(height, labels=labels)
     figure.update_layout(legend=dict(itemsizing="constant"))
     add_shots(figure, leicester_shots, "Leicester", BLUE)
-    add_shots(figure, flipped(rival_shots), rival_name, ORANGE)
+    add_shots(figure, flipped(rival_shots), rival_name, GREEN)
     return figure
 
 
@@ -131,7 +131,7 @@ def recovery_groups(recoveries):
     ]
 
 
-def recovery_map(recoveries, height=460):
+def recovery_map(recoveries, height=430):
     figure = draw_pitch(height)
     for name, part, marker in recovery_groups(recoveries):
         figure.add_trace(
@@ -142,7 +142,7 @@ def recovery_map(recoveries, height=460):
                 name=f"{name} ({len(part)})",
                 text=recovery_hover(part),
                 hovertemplate="%{text}<extra></extra>",
-                marker=dict(line=dict(color=BLUE if name.startswith("wejście") else BACKGROUND, width=1.5), **marker),
+                marker=dict(line=dict(color=BLUE if name.startswith("wejście") else PANEL, width=1.5), **marker),
             )
         )
     return figure
@@ -179,7 +179,7 @@ def add_route_markers(figure, ends, name, symbol, color, size):
             name=name,
             text=route_hover(ends),
             hovertemplate="%{text}<extra></extra>",
-            marker=dict(symbol=symbol, color=color, size=size, line=dict(color=BACKGROUND, width=1.5)),
+            marker=dict(symbol=symbol, color=color, size=size, line=dict(color=PANEL, width=1.5)),
         )
     )
 
@@ -243,7 +243,7 @@ def add_zone_hover(figure, zones, texts):
 def draw_zones(zones, labels, hovers, color, direction, height):
     figure = draw_pitch(height, direction)
     highest = zones["value"].max()
-    shapes = [zone_shape(zone, color, 0.08 + 0.62 * zone.value / highest) for zone in zones.itertuples()]
+    shapes = [zone_shape(zone, color, 0.06 + 0.36 * zone.value / highest) for zone in zones.itertuples()]
     annotations = [zone_label(zone, label) for zone, label in zip(zones.itertuples(), labels)]
     figure.layout.shapes = shapes + pitch_shapes()
     figure.layout.annotations = list(figure.layout.annotations) + annotations
@@ -267,7 +267,7 @@ def danger_zone_hover(zone):
     )
 
 
-def danger_zone_map(zones, color=BLUE, direction="Kierunek ataku Leicester →", height=460):
+def danger_zone_map(zones, color=BLUE, direction="Kierunek ataku Leicester →", height=385):
     labels = [danger_zone_label(zone) for zone in zones.itertuples()]
     hovers = [danger_zone_hover(zone) for zone in zones.itertuples()]
     return draw_zones(zones, labels, hovers, color, direction, height)
@@ -280,11 +280,11 @@ def flipped_zones(zones):
     )
 
 
-def entry_zone_map(zones, direction, height=460):
+def entry_zone_map(zones, direction, height=385):
     labels = [zone_text(int(zone.value), f"liga {number(zone.league_average, 0)}") for zone in zones.itertuples()]
     hovers = [
         f"Wejścia rywali w pole karne: {int(zone.value)}<br>Średnia ligi: {number(zone.league_average)}"
         f"<br>Miejsce w lidze: {int(zone.league_rank)}"
         for zone in zones.itertuples()
     ]
-    return draw_zones(zones, labels, hovers, ORANGE, direction, height)
+    return draw_zones(zones, labels, hovers, GREEN, direction, height)

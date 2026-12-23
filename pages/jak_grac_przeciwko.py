@@ -1,7 +1,7 @@
 import streamlit as st
 
 from src.charts import compare_bars
-from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, MUTED, ORANGE, SHOT_WINDOW
+from src.config import AVERAGE, BLUE, LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, entry_zone_map, flipped_zones
 from src.text import number, percent, place, place_from_top
@@ -123,16 +123,16 @@ def match_plan():
 
 
 def show_columns():
-    groups = [("Uważaj na", threats(), 17), ("Gdzie ich ugryźć", weaknesses(), 17), ("Plan na mecz", match_plan(), 20)]
-    for column, (title, facts, size) in zip(st.columns([1, 1, 1.35], gap="large"), groups):
+    groups = [("Uważaj na", threats()), ("Gdzie ich ugryźć", weaknesses()), ("Plan na mecz", match_plan())]
+    for column, (title, facts) in zip(st.columns(3, gap="medium"), groups):
         with column:
             st.markdown(f"### {title}")
             for headline, evidence in facts:
-                fact(headline, evidence, size)
+                fact(headline, evidence)
 
 
 def show_maps():
-    left, right = st.columns(2, gap="large")
+    left, right = st.columns(2)
     with left:
         chart_block(
             "Gdzie strata piłki bolała najbardziej",
@@ -156,14 +156,14 @@ def show_conceded_goals():
     conceded = rows[rows["side"] == "stracone"].sort_values("goals", ascending=False)
     chart_block(
         f"Jak Leicester traciło bramki ({int(conceded['goals'].sum())} w sezonie)",
-        "Pomarańczowe słupki to gole stracone przez Leicester, szare to średnia drużyny w lidze. "
+        "Niebieskie słupki to gole stracone przez Leicester, szare to średnia drużyny w lidze. "
         "Niższy słupek jest lepszy dla Leicester.",
         compare_bars(
             conceded["source"].tolist(),
             conceded["goals"].tolist(),
             conceded["league_average"].tolist(),
             ("Leicester", "średnia ligi"),
-            colors=(ORANGE, MUTED),
+            colors=(BLUE, AVERAGE),
             digits=(0, 1),
         ),
         "conceded",

@@ -60,6 +60,7 @@ prepare_data.py      zamienia JSON na cztery pliki Parquet
 sql/                 tabele pośrednie i miary, jeden plik na miarę
 src/                 konfiguracja progów, baza, rysowanie, wnioski
 app.py, pages/       aplikacja Streamlit, pięć ekranów
+assets/, static/     styl strony, ikony i czcionka Afacad (licencja OFL)
 tests/               testy danych, miar, wniosków i ekranów
 docs/METODA.md       definicje miar i ograniczenia
 ```

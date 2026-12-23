@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from src.ball import add_goals
-from src.config import BACKGROUND, BLUE, FONT, LEICESTER_ID, LINE, MUTED, ORANGE, PANEL, TEXT
+from src.config import AVERAGE, BACKGROUND, BLUE, FONT, GREEN, GRID, LEICESTER_ID, LINE, MUTED, PANEL, TEXT
 from src.text import number
 
 AVERAGE_ID = 0
@@ -19,18 +19,18 @@ def base_chart(height=360, legend=True):
     figure.update_layout(
         height=height,
         margin=dict(l=8, r=16, t=36 if legend else 12, b=8),
-        paper_bgcolor=BACKGROUND,
-        plot_bgcolor=BACKGROUND,
+        paper_bgcolor=PANEL,
+        plot_bgcolor=PANEL,
         font=dict(color=TEXT, size=14, family=FONT),
         separators=", ",
         showlegend=legend,
         legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
-        hoverlabel=dict(bgcolor=PANEL, font=dict(color=TEXT)),
+        hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
         bargap=0.35,
         barcornerradius=4,
     )
-    figure.update_xaxes(gridcolor=LINE, zerolinecolor=LINE, automargin=True)
-    figure.update_yaxes(gridcolor=LINE, zerolinecolor=LINE, automargin=True)
+    figure.update_xaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True)
+    figure.update_yaxes(gridcolor=GRID, zerolinecolor=GRID, automargin=True)
     return figure
 
 
@@ -64,10 +64,10 @@ def xg_race(leicester_shots, rival_shots, rival_name, height=340):
     figure = base_chart(height)
     last_minute = max([90, *match_clock(leicester_shots), *match_clock(rival_shots)])
     add_xg_line(figure, leicester_shots, "Leicester", BLUE, last_minute)
-    add_xg_line(figure, rival_shots, rival_name, ORANGE, last_minute)
+    add_xg_line(figure, rival_shots, rival_name, GREEN, last_minute)
     highest = max(leicester_shots["xg"].sum(), rival_shots["xg"].sum())
     add_race_goals(figure, leicester_shots, "Leicester", BLUE, highest)
-    add_race_goals(figure, rival_shots, rival_name, ORANGE, highest)
+    add_race_goals(figure, rival_shots, rival_name, GREEN, highest)
     figure.update_xaxes(
         title="minuta", tickvals=[0, 15, 30, 45, 60, 75, 90], showgrid=False, zeroline=False,
         range=[-RACE_BALL_MINUTES / 2, last_minute + RACE_BALL_MINUTES / 2],
@@ -103,7 +103,7 @@ def highlight(text, team_id):
 
 def league_bars(frame, suffix="%", height=600):
     ordered = with_average_row(frame)
-    colors = {LEICESTER_ID: BLUE, AVERAGE_ID: MUTED}
+    colors = {LEICESTER_ID: BLUE, AVERAGE_ID: AVERAGE}
     values = [number(value) + suffix for value in ordered["value"]]
     figure = base_chart(height, legend=False)
     add_rounded_bars(
@@ -125,7 +125,7 @@ def window_bars(rows, height=300):
     names = [f"<b>{row.window_seconds} sekund</b><br>{int(row.league_rank)}. miejsce" for row in rows]
     leicester = [row.value for row in rows]
     average = [row.league_average for row in rows]
-    for series, values, color in (("Leicester", leicester, BLUE), ("średnia ligi", average, MUTED)):
+    for series, values, color in (("Leicester", leicester, BLUE), ("średnia ligi", average, AVERAGE)):
         add_rounded_bars(
             figure, values, names, [number(value) + "%" for value in values], color,
             f"{series}:%{{text}}<extra></extra>", series=series,
@@ -147,7 +147,7 @@ def add_grouped_bar(figure, categories, values, name, color, digits, suffix):
     )
 
 
-def compare_bars(categories, first, second, names, colors=(BLUE, MUTED), digits=(1, 1), suffix="", height=340):
+def compare_bars(categories, first, second, names, colors=(BLUE, AVERAGE), digits=(1, 1), suffix="", height=340):
     figure = base_chart(height)
     add_grouped_bar(figure, categories, first, names[0], colors[0], digits[0], suffix)
     add_grouped_bar(figure, categories, second, names[1], colors[1], digits[1], suffix)
@@ -183,7 +183,7 @@ def season_bars(matches, height=430):
         f"<br>xG {number(row.xg, 2)} : {number(row.rival_xg, 2)}"
         for row in matches.itertuples()
     ]
-    for column, sign, name, color in (("xg", 1, "xG Leicester", BLUE), ("rival_xg", -1, "xG rywala", ORANGE)):
+    for column, sign, name, color in (("xg", 1, "xG Leicester", BLUE), ("rival_xg", -1, "xG rywala", GREEN)):
         figure.add_trace(
             go.Bar(
                 x=matches["match_number"], y=sign * matches[column], name=name, marker=dict(color=color),

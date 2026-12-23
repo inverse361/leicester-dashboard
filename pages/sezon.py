@@ -79,7 +79,7 @@ def show_venue_table():
 def show_matches(matches):
     chart_block(
         "Mecz po meczu: xG i wynik",
-        "Niebieski słupek w górę to xG Leicester, pomarańczowy w dół to xG rywala. Na dole wynik "
+        "Niebieski słupek w górę to xG Leicester, zielony w dół to xG rywala. Na dole wynik "
         "(bramki Leicester pierwsze), jaśniejszy oznacza wygraną.",
         season_bars(matches),
         "matches",

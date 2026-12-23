@@ -6,7 +6,7 @@ from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WIND
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, route_map
 from src.text import number, percent, place, place_from_top
-from src.ui import chart_block, conclusions, footer, league_detail, measure_table, table_block
+from src.ui import chart_block, conclusions, footer, league_detail, league_strip, number_row, table_block
 
 ROUTE_FILTERS = {"Gole": "goals", "30 najlepszych okazji": "best", "Wszystkie": "all"}
 
@@ -31,31 +31,31 @@ def show_measures():
             percent(shot.value),
             league_detail(percent(shot.league_average), shot.league_rank),
             f"Jaka część odbiorów piłki kończyła się strzałem w ciągu {SHOT_WINDOW} sekund.",
-            league_teams("shot_after_recovery", percent), False,
+            league_strip(league_teams("shot_after_recovery", percent), False),
         ),
         (
             "Czas od odbioru do strzału",
             f"{number(time.value)} s",
             league_detail(f"{number(time.league_average)} s", time.league_rank),
             "Mediana: połowa strzałów po odbiorze padała szybciej. 1. miejsce to najszybsza drużyna.",
-            league_teams("time_to_shot", seconds), True,
+            league_strip(league_teams("time_to_shot", seconds), True),
         ),
         (
             "Udział xG z kontrataków",
             percent(counter.value),
             league_detail(percent(counter.league_average), counter.league_rank),
             "xG to szansa na gola z danej pozycji. Liczone bez rzutów karnych.",
-            league_teams("counter_attacks", percent), False,
+            league_strip(league_teams("counter_attacks", percent), False),
         ),
         (
             "PPDA (pressing)",
             number(ppda.value),
             league_detail(number(ppda.league_average), ppda.league_rank),
             "Ile podań rywala przypada na jedną akcję obronną. 1. miejsce to najostrzejszy pressing.",
-            league_teams("ppda", number), True,
+            league_strip(league_teams("ppda", number), True),
         ),
     ]
-    measure_table(tiles)
+    number_row(tiles)
     st.caption("Każda kropka to jedna drużyna, im bardziej w prawo, tym wyższe miejsce. Niebieska to Leicester, kreska to średnia ligi.")
 
 
@@ -198,7 +198,7 @@ st.title("Co wyróżniało Leicester w sezonie 2015/16?")
 show_measures()
 show_conclusions()
 show_routes()
-left, right = st.columns([3, 2], gap="large")
+left, right = st.columns(2)
 with left:
     show_zones()
     show_windows()

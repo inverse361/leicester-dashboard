@@ -1,15 +1,29 @@
 [theme]
 base = "dark"
-primaryColor = "#4c8dff"
-backgroundColor = "#0e1320"
-secondaryBackgroundColor = "#161e2f"
-textColor = "#e8ecf4"
-borderColor = "#33405c"
-baseRadius = "2px"
-font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
-headingFont = "'Barlow Condensed':https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
-headingFontSizes = ["3.25rem", "2.4rem", "1.9rem", "1.9rem"]
-headingFontWeights = [700, 600, 600, 600]
+primaryColor = "#83fd80"
+backgroundColor = "#071322"
+secondaryBackgroundColor = "#10243a"
+textColor = "#f0f6ff"
+borderColor = "#45627d"
+baseRadius = "4px"
+font = "Afacad, sans-serif"
+headingFont = "Afacad, sans-serif"
+headingFontSizes = ["4rem", "2.5rem", "1.9rem", "1.25rem"]
+
+[[theme.fontFaces]]
+family = "Afacad"
+url = "app/static/afacad-latin-wght-normal.woff2"
+weight = "400 700"
+unicodeRange = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+
+[[theme.fontFaces]]
+family = "Afacad"
+url = "app/static/afacad-latin-ext-wght-normal.woff2"
+weight = "400 700"
+unicodeRange = "U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113"
+
+[server]
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
