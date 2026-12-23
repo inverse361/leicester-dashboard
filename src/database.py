@@ -2,9 +2,11 @@ import duckdb
 import pandas as pd
 
 from src import config
+from src.threat import zone_values
 
 PARQUET_TABLES = ["matches", "players", "stints", "events"]
 BASE_TABLES = ["team_matches", "match_scopes", "ball_spells", "recoveries", "shots", "player_minutes"]
+XT_TABLES = ["xt_moves", "xt_zones", "xt_transitions"]
 
 
 def read_sql(name):
@@ -25,6 +27,8 @@ def settings_frame():
                 "zone_columns": config.ZONE_COLUMNS,
                 "zone_rows": config.ZONE_ROWS,
                 "min_minutes": config.MIN_MINUTES,
+                "xt_columns": config.XT_COLUMNS,
+                "xt_rows": config.XT_ROWS,
             }
         ]
     )
@@ -36,6 +40,13 @@ def save_frame(connection, name, frame):
     connection.unregister("frame_to_save")
 
 
+def save_zone_values(connection):
+    for table in XT_TABLES:
+        connection.execute(read_sql(table))
+    zones, transitions = connection.table("xt_zones").df(), connection.table("xt_transitions").df()
+    save_frame(connection, "xt_values", zone_values(zones, transitions))
+
+
 def connect():
     connection = duckdb.connect()
     for table in PARQUET_TABLES:
@@ -45,6 +56,7 @@ def connect():
     save_frame(connection, "shot_windows", pd.DataFrame({"window_seconds": config.SHOT_WINDOWS}))
     for table in BASE_TABLES:
         connection.execute(read_sql(table))
+    save_zone_values(connection)
     return connection
 
 

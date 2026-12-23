@@ -58,6 +58,25 @@ counters, open play.
 calculated among players from the same position group with at least 900 minutes. The position is the one the player
 spent the most time in. A player who changed clubs during the season is counted separately for each club.
 
+**Danger added by passes and carries (xT).** xT (expected threat) is the chance that a team with the ball in
+a given part of the pitch goes on to score. It is calculated on all 20 teams, on a 12 × 8 grid:
+- Moves are carries and passes from play, without corners, free kicks, throw-ins, goal kicks and kick-offs.
+  Shots are open-play shots only.
+- Value of a zone = probability of a shot × mean xG of a shot + the sum of (probability of an accurate move to
+  each zone × value of that zone). A failed move is worth 0 but stays in the denominator.
+- The values depend on each other, so they are recalculated until no zone changes by more than 0.000001
+  (at most 100 steps, 52 were needed). The counts are in SQL, the repetition is in `src/threat.py`.
+- A player gets the value of the end zone minus the value of the start zone for every accurate move, per
+  90 minutes. Moves backwards take value away.
+
+| Player | xT per 90 | League rank in his position |
+|---|---|---|
+| Mahrez | 0.25 | 7th of 63 wingers |
+| Vardy | 0.15 | 1st of 36 forwards |
+| Kanté | 0.09 | 27th of 69 central midfielders |
+
+The highest values in the league belong to Deulofeu (0.37), Montero (0.32) and Özil (0.31).
+
 ## What changed after looking at the data
 
 1. **The StatsBomb possession number was replaced with a custom spell.** The number sometimes stays the same after
@@ -110,4 +129,9 @@ The measure counts them as one recovery.
 - The data describes what happened, not why. The number of crosses allowed does not tell us whether it was
   a deliberate choice.
 - Corners and free kicks cover the whole possession after the set piece, even if the shot came later.
+- xT sees only where the ball started and ended. It ignores pressure, the positions of defenders and dribbles, and
+  a player is not charged for a failed pass. It rewards wingers and playmakers and says nothing about winning the
+  ball, which is why Kanté is only average here.
+- The value of an xT zone is the same for every team, so it does not show that a counter-attack from a given
+  place is more dangerous than an attack against a set defence.
 - Counter-attacks rely on the StatsBomb label, which cannot be reproduced from coordinates alone.

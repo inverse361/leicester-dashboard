@@ -31,6 +31,11 @@ ZONE_COLUMNS = 6
 ZONE_ROWS = 3
 MIN_ZONE_RECOVERIES = 40
 
+XT_COLUMNS = 12
+XT_ROWS = 8
+XT_TOLERANCE = 1e-6
+XT_MAX_STEPS = 100
+
 MIN_MINUTES = 900
 HIGH_PERCENTILE = 75
 
@@ -53,6 +58,7 @@ KEY_PLAYERS = ["Jamie Vardy", "Riyad Mahrez", "N'Golo Kanté", "Danny Drinkwater
 
 WIDE_CHARTS = {
     "league": 420, "profile": 460, "conceded": 560, "matches": 900, "zones": 440, "loss_zones": 440, "entry_zones": 440,
+    "xt_zones": 520,
 }
 SITE_TITLE = "Leicester 2015/16 · Team hub"
 NO_COMPARISON = "no comparison"

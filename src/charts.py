@@ -186,6 +186,17 @@ def percentile_bars(measures, height=360):
     return figure
 
 
+def player_bars(players, height=385):
+    ordered = players.iloc[::-1]
+    figure = base_chart(height, legend=False)
+    add_rounded_bars(
+        figure, ordered["value"], ordered["player_name"], [number(value, 2) for value in ordered["value"]], BLUE,
+        "%{y}: %{text}<br>%{customdata}<extra></extra>", ordered["detail"],
+    )
+    figure.update_layout(margin=dict(l=8, r=8, t=8, b=8))
+    return figure
+
+
 def season_bars(matches, height=430):
     figure = base_chart(height)
     hover = [
