@@ -1,8 +1,11 @@
 WITH shot_moments AS (
-    SELECT match_id, spell_id, MIN(event_index) AS shot_index
-    FROM ball_spells
-    WHERE event_type = 'Shot'
-    GROUP BY match_id, spell_id
+    SELECT recoveries.match_id, recoveries.spell_id, MAX(actions.event_index) AS shot_index
+    FROM recoveries
+    JOIN ball_spells AS actions USING (match_id, spell_id)
+    CROSS JOIN settings
+    WHERE actions.event_type = 'Shot'
+        AND actions.second_in_period - recoveries.second_in_period <= shot_window
+    GROUP BY recoveries.match_id, recoveries.spell_id
 ),
 touches AS (
     SELECT

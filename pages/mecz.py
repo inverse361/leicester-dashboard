@@ -83,7 +83,7 @@ def shot_block(match_id, own_shots, rival_shots, rival):
 def recovery_block(match_id):
     chart_block(
         "Gdzie Leicester odbierało piłkę",
-        "Każdy punkt to odbiór. Pomarańczowy romb: po tym odbiorze padł strzał w ciągu 15 sekund.",
+        "Każdy punkt to odbiór. Romb: po tym odbiorze padł strzał w ciągu 15 sekund.",
         recovery_map(load("recovery_points", match_id=match_id, team_id=LEICESTER_ID)),
         f"recoveries_{match_id}",
     )
