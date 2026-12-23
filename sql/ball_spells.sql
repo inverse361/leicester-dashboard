@@ -3,7 +3,7 @@ WITH ball_actions AS (
     SELECT
         match_id, event_id, event_index, period, second_in_period,
         team_id, player_id, event_type, sub_type, outcome,
-        x, y, end_x, end_y, xg, recipient_id, play_pattern,
+        x, y, end_x, end_y, xg, play_pattern,
         CASE
             WHEN event_type = 'Ball Recovery' THEN 'ball recovery'
             WHEN event_type = 'Interception' THEN 'interception'

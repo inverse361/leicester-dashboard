@@ -74,7 +74,7 @@ xt_totals AS (
     GROUP BY player_id, team_id
 ),
 names AS (
-    SELECT player_id, team_id, ANY_VALUE(player_name) AS player_name, ANY_VALUE(jersey_number) AS jersey_number
+    SELECT player_id, team_id, ANY_VALUE(player_name) AS player_name
     FROM players
     GROUP BY player_id, team_id
 ),
@@ -82,7 +82,6 @@ totals AS (
     SELECT
         player_totals.*,
         names.player_name,
-        names.jersey_number,
         COALESCE(recoveries, 0) AS recoveries,
         COALESCE(recoveries_to_shot, 0) AS recoveries_to_shot,
         COALESCE(fast_attacks, 0) AS fast_attacks,
@@ -116,7 +115,6 @@ SELECT
     player_id,
     team_id,
     player_name,
-    jersey_number,
     position_group,
     minutes,
     measure,

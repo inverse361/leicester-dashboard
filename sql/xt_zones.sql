@@ -17,7 +17,6 @@ SELECT
     zone // xt_rows AS zone_column,
     zone % xt_rows AS zone_row,
     COUNT(*) AS actions,
-    COUNT(*) FILTER (WHERE is_shot) AS shots,
     COUNT(*) FILTER (WHERE is_shot) / COUNT(*) AS shot_probability,
     COALESCE(AVG(xg), 0) AS xg_per_shot
 FROM actions

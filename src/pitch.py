@@ -20,7 +20,7 @@ from src.config import (
     ZONE_ROWS,
 )
 from src.language import separators, t
-from src.text import number, percent, rank_text, scorer
+from src.text import number, percent, scorer
 
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
@@ -48,9 +48,9 @@ def pitch_shapes():
     ]
 
 
-def direction_label(text, x, anchor, color=MUTED):
+def direction_label(text, x, anchor):
     return dict(
-        text=text, x=x, y=-4, xanchor=anchor, yanchor="middle", showarrow=False, font=dict(color=color, size=13)
+        text=text, x=x, y=-4, xanchor=anchor, yanchor="middle", showarrow=False, font=dict(color=MUTED, size=13)
     )
 
 
@@ -288,10 +288,10 @@ def danger_zone_hover(zone):
     ])
 
 
-def danger_zone_map(zones, color=BLUE, direction=None, height=385):
+def danger_zone_map(zones, direction=None, height=385):
     labels = [danger_zone_label(zone) for zone in zones.itertuples()]
     hovers = [danger_zone_hover(zone) for zone in zones.itertuples()]
-    return draw_zones(zones, labels, hovers, color, direction, height)
+    return draw_zones(zones, labels, hovers, BLUE, direction, height)
 
 
 def flipped_zones(zones):

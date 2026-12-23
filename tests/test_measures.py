@@ -9,7 +9,6 @@ RANKED_MEASURES = [
     "counter_attacks",
     "ppda",
     "goals_after_recovery",
-    "opponent_shot_after_loss",
 ]
 CHECKED_SEQUENCES = [(136, 11.9), (261, 8.9)]
 

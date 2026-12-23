@@ -4,7 +4,6 @@ WITH shot_totals AS (
         team_id,
         COUNT(*) FILTER (WHERE NOT is_own_goal) AS shots,
         SUM(xg) AS xg,
-        MAX(xg) AS best_chance_xg,
         COUNT(*) FILTER (WHERE source = 'Counters') AS counter_shots
     FROM shots
     GROUP BY match_id, team_id
@@ -41,7 +40,6 @@ SELECT
     team_matches.*,
     COALESCE(shots, 0) AS shots,
     COALESCE(xg, 0) AS xg,
-    COALESCE(best_chance_xg, 0) AS best_chance_xg,
     COALESCE(counter_shots, 0) AS counter_shots,
     COALESCE(recoveries, 0) AS recoveries,
     COALESCE(recoveries_to_shot, 0) AS recoveries_to_shot,

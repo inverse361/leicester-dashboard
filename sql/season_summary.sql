@@ -34,11 +34,7 @@ SELECT
     RANK() OVER (same_scope ORDER BY goals_against) AS goals_against_rank,
     RANK() OVER (same_scope ORDER BY xg_for DESC) AS xg_for_rank,
     RANK() OVER (same_scope ORDER BY xg_against) AS xg_against_rank,
-    AVG(points) OVER same_scope AS points_average,
-    AVG(goals_for) OVER same_scope AS goals_for_average,
-    AVG(goals_against) OVER same_scope AS goals_against_average,
-    AVG(xg_for) OVER same_scope AS xg_for_average,
-    AVG(xg_against) OVER same_scope AS xg_against_average
+    AVG(points) OVER same_scope AS points_average
 FROM team_values
 WINDOW same_scope AS (PARTITION BY scope)
 ORDER BY scope, points_rank;

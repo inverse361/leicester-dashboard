@@ -17,7 +17,6 @@ team_values AS (
 )
 SELECT
     *,
-    100.0 * value / all_goals AS share,
     AVG(value) OVER same_scope AS league_average,
     RANK() OVER (same_scope ORDER BY value DESC) AS league_rank
 FROM team_values
