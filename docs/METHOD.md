@@ -49,6 +49,9 @@ Zones: a 6 × 3 grid, with fewer than 40 recoveries marked as a small sample.
 same area (their x ≥ 48): tackles won and lost, interceptions, times dribbled past (Dribbled Past) and fouls,
 without offensive fouls. Lower means more intense pressing.
 
+**Own xG without penalties.** The sum of xG from all the team's shots except penalty kicks. Leicester took 13
+penalties worth 10.2 xG: with them they are 1st in the league (66.3), without them 5th (56.1).
+
 **Where goals came from.** In this order: own goals, penalties, corners and free kicks (From Corner, From Free Kick),
 counters, open play.
 
