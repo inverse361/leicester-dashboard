@@ -113,8 +113,9 @@ SELECT
     total,
     value,
     has_enough_minutes,
-    CASE WHEN has_enough_minutes THEN 100 * PERCENT_RANK() OVER same_peers END AS percentile,
-    CASE WHEN has_enough_minutes THEN COUNT(*) OVER (PARTITION BY position_group, measure, has_enough_minutes) END AS peers
+    CASE WHEN has_enough_minutes THEN 100 * PERCENT_RANK() OVER (same_group ORDER BY value) END AS percentile,
+    CASE WHEN has_enough_minutes THEN RANK() OVER (same_group ORDER BY value DESC) END AS league_rank,
+    CASE WHEN has_enough_minutes THEN COUNT(*) OVER same_group END AS peers
 FROM per_90
-WINDOW same_peers AS (PARTITION BY position_group, measure, has_enough_minutes ORDER BY value)
+WINDOW same_group AS (PARTITION BY position_group, measure, has_enough_minutes)
 ORDER BY player_name, measure;

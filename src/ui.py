@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.config import BLUE, LINE, MUTED, PANEL, ROOT, TEXT
+from src.config import BACKGROUND, BLUE, LINE, MUTED, PANEL, ROOT, TEXT
 from src.text import place
 
 CHART_CONFIG = {"displayModeBar": False}
@@ -56,6 +56,32 @@ def fact_card(headline, evidence, accent):
         f"<div style='font-size:14px;color:{MUTED};margin-top:8px;line-height:1.45'>{evidence}</div>",
         accent,
     )
+
+
+def pill(text, strong):
+    color, ink = (BLUE, BACKGROUND) if strong else (LINE, TEXT)
+    return (
+        f"<span style='background:{color};color:{ink};border-radius:12px;padding:2px 10px;font-weight:700'>{text}</span>"
+    )
+
+
+def player_card(name, role, sentence, measures):
+    rows = "".join(
+        "<div style='display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px'>"
+        f"<span>{label}</span>{pill(text, strong)}</div>"
+        for label, text, strong in measures
+    )
+    return (
+        f"<div style='font-size:19px;font-weight:700;line-height:1.25'>{name}</div>"
+        f"<div style='font-size:13px;color:{MUTED};margin-top:2px'>{role}</div>"
+        f"<div style='font-size:15px;line-height:1.4;margin:12px 0 14px;min-height:63px'>{sentence}</div>{rows}"
+    )
+
+
+def card_grid(cards):
+    box = f"background:{PANEL};border:1px solid {LINE};border-radius:8px;padding:16px;color:{TEXT}"
+    boxes = "".join(f"<div style='{box}'>{content}</div>" for content in cards)
+    st.html(f"<div style='display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))'>{boxes}</div>")
 
 
 def conclusions(items, note):

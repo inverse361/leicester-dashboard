@@ -1,11 +1,11 @@
 import streamlit as st
 
 from src.charts import chain_bars, percentile_bars
-from src.config import BLUE, KEY_PLAYERS, LEICESTER_ID, MIN_MINUTES, SHOT_WINDOW, TEXT
+from src.config import HIGH_PERCENTILE, KEY_PLAYERS, LEICESTER_ID, MIN_MINUTES, SHOT_WINDOW
 from src.measures import load
 from src.pitch import recovery_map
 from src.text import number, surname, surname_chain
-from src.ui import chart_block, fact_card, footer, table_block
+from src.ui import card_grid, chart_block, footer, player_card, table_block
 
 MEASURE_LABELS = {
     "recoveries": "Odbiory piłki",
@@ -15,6 +15,16 @@ MEASURE_LABELS = {
     "created_xg": "xG sytuacji stworzonych podaniem",
     "box_entries": "Podania i wejścia w pole karne",
     "pressures": "Naciskanie rywala z piłką",
+    "clearances_and_blocks": "Wybicia i bloki",
+}
+SHORT_LABELS = {
+    "recoveries": "Odbiory piłki",
+    "recoveries_to_shot": "Odbiory ze strzałem",
+    "fast_attacks": "Akcje po odbiorze",
+    "fast_attack_xg": "xG po odbiorze",
+    "created_xg": "xG z podań",
+    "box_entries": "Piłki w pole karne",
+    "pressures": "Naciskanie rywala",
     "clearances_and_blocks": "Wybicia i bloki",
 }
 PEER_NAMES = {
@@ -36,31 +46,37 @@ def leicester_players():
     return frame.sort_values("order")
 
 
-def show_card(player):
+def card_sentence(first, top):
+    if top.percentile < HIGH_PERCENTILE:
+        return "W tych miarach nie wyróżnia się na tle innych. Nie pokazują one ustawiania się i krycia."
+    peers = f"{int(top.peers)} {PEER_NAMES[first.position_group]}"
+    return f"{SHORT_LABELS[top.measure]}: {int(top.league_rank)}.\u00a0miejsce na\u00a0{peers} w\u00a0lidze."
+
+
+def key_player_card(player):
     first = player.iloc[0]
     best = player[player["total"] >= 1].nlargest(3, "percentile")
-    lines = "".join(
-        f"<div style='margin-top:8px'>{row.label}<br><b style='color:{TEXT}'>{number(row.value, 2)}</b> na 90 min, "
-        f"percentyl <b style='color:{TEXT}'>{number(row.percentile, 0)}</b></div>"
-        for row in best.itertuples()
-    )
-    fact_card(
+    return player_card(
         first.player_name,
-        f"{first.position_group}, {number(first.minutes, 0)} minut{lines}",
-        BLUE,
+        f"{first.position_group} · {number(first.minutes, 0)} min",
+        card_sentence(first, best.iloc[0]),
+        [
+            (SHORT_LABELS[row.measure], number(row.percentile, 0), row.percentile >= HIGH_PERCENTILE)
+            for row in best.itertuples()
+        ],
     )
 
 
 def show_key_players(players):
     st.markdown("### Kluczowi zawodnicy")
     st.caption(
-        "Trzy miary, w których zawodnik wypada najlepiej na tle ligi na swojej pozycji. "
-        "Percentyl 90 oznacza wynik lepszy niż u 90% porównywanych graczy. Miary nie obejmują ustawiania się "
-        "i krycia, więc obrońców opisują tylko częściowo."
+        "Trzy miary na 90 minut, w których zawodnik wypada najlepiej na tle ligi na swojej pozycji. Liczba w polu to "
+        "percentyl: 90 oznacza wynik lepszy niż u 90% porównywanych graczy. "
+        f"Niebieskie pole to co najmniej {HIGH_PERCENTILE}, szare mniej. "
+        f"„Po odbiorze” i „ze strzałem” oznacza do {SHOT_WINDOW} s od odbioru piłki. "
+        "Miary nie obejmują ustawiania się i krycia, więc obrońców opisują tylko częściowo."
     )
-    for column, name in zip(st.columns(len(KEY_PLAYERS)), KEY_PLAYERS):
-        with column:
-            show_card(players[players["player_name"] == name])
+    card_grid([key_player_card(players[players["player_name"] == name]) for name in KEY_PLAYERS])
 
 
 def totals_table(player):

@@ -53,6 +53,15 @@ def test_percentiles_only_for_players_with_enough_minutes(connection):
     assert frame.loc[frame["minutes"] < MIN_MINUTES, "percentile"].isna().all()
 
 
+def test_player_rank_matches_percentile(connection):
+    frame = run_measure(connection, "player_measures")
+    frame = frame[frame["percentile"].notna()]
+    assert (frame.loc[frame["percentile"] == 100, "league_rank"] == 1).all()
+    assert (frame["league_rank"] <= frame["peers"]).all()
+    kante = frame[(frame["player_name"] == "N'Golo Kanté") & (frame["measure"] == "recoveries")].iloc[0]
+    assert (kante["league_rank"], kante["peers"]) == (2, 69)
+
+
 @pytest.mark.parametrize("spell_id, seconds", CHECKED_SEQUENCES)
 def test_sequences_checked_by_hand(connection, spell_id, seconds):
     row = connection.execute(
