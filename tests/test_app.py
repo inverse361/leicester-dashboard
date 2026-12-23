@@ -52,6 +52,17 @@ def test_match_comparison_shows_both_scores():
     assert scores == ["## Manchester City 1:3 Leicester City", "## Leicester City 4:2 Sunderland"]
 
 
+def chart_ids(page):
+    return {chart.proto.id for chart in page.get("plotly_chart")}
+
+
+def test_comparison_uses_separate_charts():
+    page = open_page("mecz")
+    single = chart_ids(page)
+    page.selectbox[1].set_value(3754237).run()
+    assert single and not single & chart_ids(page)
+
+
 def test_season_filter_changes_points():
     page = open_page("sezon")
     page.segmented_control[0].set_value("away").run()

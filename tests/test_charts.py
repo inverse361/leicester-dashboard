@@ -4,6 +4,7 @@ from src.charts import league_bars, xg_race
 from src.config import LEICESTER_ID
 from src.database import run_measure
 from src.pitch import ZONE_WIDTH, danger_zone_map, entry_zone_map, shot_map
+from src.ui import without_zoom
 
 
 def test_league_bars_show_values_from_zero():
@@ -35,3 +36,10 @@ def test_every_goal_has_a_ball(connection):
     own, rival = shots[shots["team_id"] == LEICESTER_ID], shots[shots["team_id"] != LEICESTER_ID]
     for draw in (shot_map, xg_race):
         assert len(draw(own, rival, "Manchester City").layout.images) == 4
+
+
+def test_charts_cannot_be_zoomed(connection):
+    zones = run_measure(connection, "danger_zones")
+    figure = without_zoom(danger_zone_map(zones[(zones["team_id"] == LEICESTER_ID) & (zones["scope"] == "all")]))
+    assert figure.layout.dragmode is False
+    assert figure.layout.xaxis.fixedrange and figure.layout.yaxis.fixedrange

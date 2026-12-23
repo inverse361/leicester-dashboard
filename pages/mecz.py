@@ -70,30 +70,30 @@ def numbers_table(leicester, rival):
     return frame.set_index("Miara")
 
 
-def shot_block(match_id, own_shots, rival_shots, rival):
+def shot_block(match_id, own_shots, rival_shots, rival, view):
     chart_block(
         "Mapa strzałów",
         "Większy znak to lepsza sytuacja (wyższe xG), piłka to gol. Leicester atakuje w prawo, rywal w lewo.",
         shot_map(own_shots, rival_shots, rival.team),
-        f"shots_{match_id}",
+        f"shots_{match_id}_{view}",
     )
 
 
-def recovery_block(match_id):
+def recovery_block(match_id, view):
     chart_block(
         "Gdzie Leicester odbierało piłkę",
         f"Każdy punkt to odbiór. Romb: po tym odbiorze padł strzał w ciągu {SHOT_WINDOW} sekund.",
         recovery_map(load("recovery_points", match_id=match_id, team_id=LEICESTER_ID)),
-        f"recoveries_{match_id}",
+        f"recoveries_{match_id}_{view}",
     )
 
 
-def race_block(match_id, own_shots, rival_shots, rival):
+def race_block(match_id, own_shots, rival_shots, rival, view):
     chart_block(
         "Jak narastało xG",
         "Każdy schodek to strzał: im wyższy, tym lepsza okazja. Piłka oznacza gola.",
         xg_race(own_shots, rival_shots, rival.team),
-        f"race_{match_id}",
+        f"race_{match_id}_{view}",
     )
 
 
@@ -111,13 +111,14 @@ def show_match(season, match_id, in_two_columns):
     shots = load("match_shots", match_id=match_id)
     own_shots = shots[shots["team_id"] == LEICESTER_ID]
     rival_shots = shots[shots["team_id"] != LEICESTER_ID]
+    view = "single" if in_two_columns else "pair"
     show_score(leicester, rival)
     left, right = st.columns(2) if in_two_columns else (st.container(), st.container())
     with left:
-        shot_block(match_id, own_shots, rival_shots, rival)
-        race_block(match_id, own_shots, rival_shots, rival)
+        shot_block(match_id, own_shots, rival_shots, rival, view)
+        race_block(match_id, own_shots, rival_shots, rival, view)
     with right:
-        recovery_block(match_id)
+        recovery_block(match_id, view)
         numbers_block(match_id, leicester, rival)
     conclusions(
         match_conclusions(leicester, rival, season),

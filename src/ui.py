@@ -4,21 +4,38 @@ from src.config import BACKGROUND, BLUE, LINE, MUTED, PANEL, ROOT, TEXT
 from src.text import place
 
 CHART_CONFIG = {"displayModeBar": False}
+WIDE_CHARTS = {"league": 420, "profile": 460, "conceded": 560, "matches": 900}
+
+
+def phone_style():
+    rules = "".join(
+        f".st-key-panel_{key}{{overflow-x:auto}}.st-key-panel_{key} .stElementContainer:has(.stPlotlyChart){{min-width:{width}px}}"
+        for key, width in WIDE_CHARTS.items()
+    )
+    return f"@media (max-width:640px){{{rules}}}"
 
 
 def page_style():
     st.html(
         f"<style>[class*='st-key-panel_']{{background:{PANEL};border-color:{LINE}}}"
         ".stMainBlockContainer{padding-top:4rem}"
-        "@media (max-width:1000px){.stColumn:has([class*='st-key-panel_']){min-width:100%}}</style>"
+        ".js-plotly-plot .nsewdrag{cursor:default!important}"
+        "@media (max-width:1000px){.stColumn:has([class*='st-key-panel_']){min-width:100%}}"
+        f"{phone_style()}</style>"
     )
+
+
+def without_zoom(figure):
+    figure.update_xaxes(fixedrange=True)
+    figure.update_yaxes(fixedrange=True)
+    return figure.update_layout(dragmode=False)
 
 
 def chart_block(title, how_to_read, figure, key):
     with st.container(border=True, key=f"panel_{key}"):
         st.markdown(f"#### {title}")
         st.caption(how_to_read)
-        st.plotly_chart(figure, theme=None, config=CHART_CONFIG, key=key)
+        st.plotly_chart(without_zoom(figure), theme=None, config=CHART_CONFIG, key=key)
 
 
 def table_block(title, how_to_read, frame, key):
