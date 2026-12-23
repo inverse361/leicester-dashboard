@@ -6,12 +6,23 @@ from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WIND
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, route_map
 from src.text import number, percent, place, place_from_top
-from src.ui import chart_block, conclusions, footer, league_detail, number_tile, table_block
+from src.ui import chart_block, conclusions, footer, league_detail, measure_table, table_block
 
 ROUTE_FILTERS = {"Gole": "goals", "30 najlepszych okazji": "best", "Wszystkie": "all"}
 
 
-def show_tiles():
+def league_teams(name, text, column="value"):
+    frame = load(name)
+    frame = frame[frame["scope"] == "all"]
+    if name == "shot_after_recovery":
+        frame = frame[(frame["definition"] == "pełna") & (frame["window_seconds"] == SHOT_WINDOW)]
+    return [
+        (f"{row.team}: {text(getattr(row, column))}", getattr(row, column), row.team_id == LEICESTER_ID)
+        for row in frame.itertuples()
+    ]
+
+
+def show_measures():
     shot, time = shot_row(), leicester_row("time_to_shot")
     counter, ppda = leicester_row("counter_attacks"), leicester_row("ppda")
     tiles = [
@@ -20,29 +31,32 @@ def show_tiles():
             percent(shot.value),
             league_detail(percent(shot.league_average), shot.league_rank),
             f"Jaka część odbiorów piłki kończyła się strzałem w ciągu {SHOT_WINDOW} sekund.",
+            league_teams("shot_after_recovery", percent), False,
         ),
         (
             "Czas od odbioru do strzału",
             f"{number(time.value)} s",
             league_detail(f"{number(time.league_average)} s", time.league_rank),
             "Mediana: połowa strzałów po odbiorze padała szybciej. 1. miejsce to najszybsza drużyna.",
+            league_teams("time_to_shot", seconds), True,
         ),
         (
             "Udział xG z kontrataków",
             percent(counter.value),
             league_detail(percent(counter.league_average), counter.league_rank),
             "xG to szansa na gola z danej pozycji. Liczone bez rzutów karnych.",
+            league_teams("counter_attacks", percent), False,
         ),
         (
             "PPDA (pressing)",
             number(ppda.value),
             league_detail(number(ppda.league_average), ppda.league_rank),
             "Ile podań rywala przypada na jedną akcję obronną. 1. miejsce to najostrzejszy pressing.",
+            league_teams("ppda", number), True,
         ),
     ]
-    for column, tile in zip(st.columns(4), tiles):
-        with column:
-            number_tile(*tile)
+    measure_table(tiles)
+    st.caption("Każda kropka to jedna drużyna, im bardziej w prawo, tym wyższe miejsce. Niebieska to Leicester, kreska to średnia ligi.")
 
 
 def filter_routes(routes, choice):
@@ -181,14 +195,14 @@ def show_conclusions():
 
 
 st.title("Co wyróżniało Leicester w sezonie 2015/16?")
-show_tiles()
+show_measures()
 show_conclusions()
 show_routes()
-left, right = st.columns(2)
+left, right = st.columns([3, 2], gap="large")
 with left:
     show_zones()
     show_windows()
 with right:
     show_league()
-    show_venues()
+show_venues()
 footer()

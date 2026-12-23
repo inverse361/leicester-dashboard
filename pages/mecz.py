@@ -113,7 +113,7 @@ def show_match(season, match_id, in_two_columns):
     rival_shots = shots[shots["team_id"] != LEICESTER_ID]
     view = "single" if in_two_columns else "pair"
     show_score(leicester, rival)
-    left, right = st.columns(2) if in_two_columns else (st.container(), st.container())
+    left, right = st.columns(2, gap="large") if in_two_columns else (st.container(), st.container())
     with left:
         shot_block(match_id, own_shots, rival_shots, rival, view)
         race_block(match_id, own_shots, rival_shots, rival, view)

@@ -1,11 +1,11 @@
 import streamlit as st
 
 from src.charts import compare_bars
-from src.config import BLUE, LEICESTER_ID, MIN_ZONE_RECOVERIES, MUTED, ORANGE, SHOT_WINDOW
+from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, MUTED, ORANGE, SHOT_WINDOW
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, entry_zone_map, flipped_zones
 from src.text import number, percent, place, place_from_top
-from src.ui import chart_block, fact_card, footer
+from src.ui import chart_block, fact, footer
 
 RIVAL_DIRECTION = "Twój kierunek ataku →"
 
@@ -123,16 +123,16 @@ def match_plan():
 
 
 def show_columns():
-    groups = [("Uważaj na", threats(), BLUE), ("Gdzie ich ugryźć", weaknesses(), ORANGE), ("Plan na mecz", match_plan(), MUTED)]
-    for column, (title, facts, color) in zip(st.columns(3), groups):
+    groups = [("Uważaj na", threats(), 17), ("Gdzie ich ugryźć", weaknesses(), 17), ("Plan na mecz", match_plan(), 20)]
+    for column, (title, facts, size) in zip(st.columns([1, 1, 1.35], gap="large"), groups):
         with column:
             st.markdown(f"### {title}")
             for headline, evidence in facts:
-                fact_card(headline, evidence, color)
+                fact(headline, evidence, size)
 
 
 def show_maps():
-    left, right = st.columns(2)
+    left, right = st.columns(2, gap="large")
     with left:
         chart_block(
             "Gdzie strata piłki bolała najbardziej",

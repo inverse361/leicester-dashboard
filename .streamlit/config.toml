@@ -4,6 +4,12 @@ primaryColor = "#4c8dff"
 backgroundColor = "#0e1320"
 secondaryBackgroundColor = "#161e2f"
 textColor = "#e8ecf4"
+borderColor = "#33405c"
+baseRadius = "2px"
+font = "Barlow:https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap"
+headingFont = "'Barlow Condensed':https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap"
+headingFontSizes = ["3.25rem", "2.4rem", "1.9rem", "1.9rem"]
+headingFontWeights = [700, 600, 600, 600]
 
 [browser]
 gatherUsageStats = false

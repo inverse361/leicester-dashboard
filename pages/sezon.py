@@ -5,7 +5,7 @@ from src.charts import season_bars
 from src.config import LEICESTER_ID, SCOPE_NAMES
 from src.measures import leicester_row, load
 from src.text import number, place
-from src.ui import chart_block, footer, number_tile, table_block
+from src.ui import chart_block, footer, number_row, table_block
 
 
 def season_matches(scope):
@@ -45,9 +45,7 @@ def show_tiles(row):
             f"rywali: {place(row.xg_against_rank)} (1. = najmniej)",
         ),
     ]
-    for column, tile in zip(st.columns(4), tiles):
-        with column:
-            number_tile(*tile)
+    number_row(tiles)
 
 
 def table_column(row):

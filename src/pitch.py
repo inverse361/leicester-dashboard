@@ -4,6 +4,7 @@ from src.ball import add_goals
 from src.config import (
     BACKGROUND,
     BLUE,
+    FONT,
     LINE,
     MIN_ZONE_RECOVERIES,
     MUTED,
@@ -21,7 +22,6 @@ from src.text import number, percent
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
 ROUTE_BALL = 3.2
-ZONE_FONT = "Source Sans, sans-serif"
 
 
 def rectangle(x0, y0, x1, y1):
@@ -55,12 +55,12 @@ def draw_pitch(height=460, direction="Kierunek ataku Leicester →", labels=None
         annotations=labels or [direction_label(direction, 60, "center")],
         height=height,
         margin=dict(l=4, r=4, t=4, b=4),
-        paper_bgcolor=PANEL,
-        plot_bgcolor=PANEL,
-        font=dict(color=TEXT, size=13),
+        paper_bgcolor=BACKGROUND,
+        plot_bgcolor=BACKGROUND,
+        font=dict(color=TEXT, size=14, family=FONT),
         separators=", ",
         legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.01, yanchor="top"),
-        hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
+        hoverlabel=dict(bgcolor=PANEL, font=dict(color=TEXT)),
     )
     figure.update_xaxes(range=[-3, 123], visible=False, constrain="domain")
     figure.update_yaxes(range=[82, -8], visible=False, scaleanchor="x", scaleratio=1, constrain="domain")
@@ -93,7 +93,7 @@ def add_shots(figure, shots, name, color):
                 size=9 + 32 * missed["xg"] ** 0.5,
                 color=color,
                 opacity=0.45,
-                line=dict(color=PANEL, width=1.5),
+                line=dict(color=BACKGROUND, width=1.5),
             ),
         )
     )
@@ -142,7 +142,7 @@ def recovery_map(recoveries, height=460):
                 name=f"{name} ({len(part)})",
                 text=recovery_hover(part),
                 hovertemplate="%{text}<extra></extra>",
-                marker=dict(line=dict(color=BLUE if name.startswith("wejście") else PANEL, width=1.5), **marker),
+                marker=dict(line=dict(color=BLUE if name.startswith("wejście") else BACKGROUND, width=1.5), **marker),
             )
         )
     return figure
@@ -179,7 +179,7 @@ def add_route_markers(figure, ends, name, symbol, color, size):
             name=name,
             text=route_hover(ends),
             hovertemplate="%{text}<extra></extra>",
-            marker=dict(symbol=symbol, color=color, size=size, line=dict(color=PANEL, width=1.5)),
+            marker=dict(symbol=symbol, color=color, size=size, line=dict(color=BACKGROUND, width=1.5)),
         )
     )
 
@@ -222,7 +222,7 @@ def zone_label(zone, text):
     return dict(
         x=(zone.zone_column + 0.5) * ZONE_WIDTH,
         y=(zone.zone_row + 0.5) * ZONE_HEIGHT,
-        text=text, showarrow=False, font=dict(color=TEXT, size=12, family=ZONE_FONT),
+        text=text, showarrow=False, font=dict(color=TEXT, size=12, family=FONT),
     )
 
 

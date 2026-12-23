@@ -70,9 +70,9 @@ def key_player_card(player):
 def show_key_players(players):
     st.markdown("### Kluczowi zawodnicy")
     st.caption(
-        "Trzy miary na 90 minut, w których zawodnik wypada najlepiej na tle ligi na swojej pozycji. Liczba w polu to "
+        "Trzy miary na 90 minut, w których zawodnik wypada najlepiej na tle ligi na swojej pozycji. Liczba obok miary to "
         "percentyl: 90 oznacza wynik lepszy niż u 90% porównywanych graczy. "
-        f"Niebieskie pole to co najmniej {HIGH_PERCENTILE}, szare mniej. "
+        f"Niebieska liczba to co najmniej {HIGH_PERCENTILE}, szara mniej. "
         f"„Po odbiorze” i „ze strzałem” oznacza do {SHOT_WINDOW} s od odbioru piłki. "
         "Miary nie obejmują ustawiania się i krycia, więc obrońców opisują tylko częściowo."
     )
@@ -123,7 +123,7 @@ def show_chains():
     pairs = shared.groupby(["recovered_by", "shot_by"], as_index=False)[["times", "goals", "xg"]].sum()
     pairs = pairs[pairs["recovered_by"] != pairs["shot_by"]]
     pairs["chain"] = pairs["recovered_by"].map(surname) + " … " + pairs["shot_by"].map(surname)
-    left, right = st.columns(2)
+    left, right = st.columns(2, gap="large")
     with left:
         chart_block(
             "Najczęstsze łańcuchy od odbioru do strzału",
@@ -148,7 +148,7 @@ st.markdown("### Wybierz zawodnika")
 names = players.drop_duplicates("player_name").sort_values("minutes", ascending=False)["player_name"].tolist()
 chosen = st.selectbox("Zawodnik Leicester", names, index=names.index("N'Golo Kanté"))
 selected = players[players["player_name"] == chosen]
-left, right = st.columns(2)
+left, right = st.columns(2, gap="large")
 with left:
     show_profile(selected)
 with right:

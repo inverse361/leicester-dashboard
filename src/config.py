@@ -41,6 +41,8 @@ TEXT = "#e8ecf4"
 MUTED = "#9aa6bd"
 BLUE = "#4c8dff"
 ORANGE = "#ff9f43"
+FONT = "Barlow, sans-serif"
+HEADING_FONT = "Barlow Condensed, Barlow, sans-serif"
 
 SCOPE_NAMES = {"all": "Wszystkie", "home": "Dom", "away": "Wyjazd"}
 KEY_PLAYERS = ["Jamie Vardy", "Riyad Mahrez", "N'Golo Kanté", "Danny Drinkwater", "Wes Morgan"]

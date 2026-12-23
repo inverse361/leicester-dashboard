@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from src.ball import add_goals
-from src.config import BACKGROUND, BLUE, LEICESTER_ID, LINE, MUTED, ORANGE, PANEL, TEXT
+from src.config import BACKGROUND, BLUE, FONT, LEICESTER_ID, LINE, MUTED, ORANGE, PANEL, TEXT
 from src.text import number
 
 AVERAGE_ID = 0
@@ -19,13 +19,13 @@ def base_chart(height=360, legend=True):
     figure.update_layout(
         height=height,
         margin=dict(l=8, r=16, t=36 if legend else 12, b=8),
-        paper_bgcolor=PANEL,
-        plot_bgcolor=PANEL,
-        font=dict(color=TEXT, size=13),
+        paper_bgcolor=BACKGROUND,
+        plot_bgcolor=BACKGROUND,
+        font=dict(color=TEXT, size=14, family=FONT),
         separators=", ",
         showlegend=legend,
         legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
-        hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
+        hoverlabel=dict(bgcolor=PANEL, font=dict(color=TEXT)),
         bargap=0.35,
         barcornerradius=4,
     )

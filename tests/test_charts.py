@@ -4,7 +4,7 @@ from src.charts import league_bars, xg_race
 from src.config import LEICESTER_ID
 from src.database import run_measure
 from src.pitch import ZONE_WIDTH, danger_zone_map, entry_zone_map, shot_map
-from src.ui import without_zoom
+from src.ui import strip_position, without_zoom
 
 
 def test_league_bars_show_values_from_zero():
@@ -43,3 +43,13 @@ def test_charts_cannot_be_zoomed(connection):
     figure = without_zoom(danger_zone_map(zones[(zones["team_id"] == LEICESTER_ID) & (zones["scope"] == "all")]))
     assert figure.layout.dragmode is False
     assert figure.layout.xaxis.fixedrange and figure.layout.yaxis.fixedrange
+
+
+def test_strip_puts_higher_places_further_right(connection):
+    for name, lower_is_better in (("time_to_shot", True), ("counter_attacks", False), ("ppda", True)):
+        frame = run_measure(connection, name)
+        frame = frame[frame["scope"] == "all"].sort_values("league_rank")
+        values = frame["value"].tolist()
+        spots = [strip_position(value, values, lower_is_better) for value in values]
+        assert len(spots) == 20
+        assert spots == sorted(spots, reverse=True)
