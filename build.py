@@ -6,6 +6,7 @@ import numpy as np
 from plotly.offline import get_plotlyjs_version
 
 from src.config import NO_COMPARISON, ROOT, SITE_TITLE, SOURCE_NOTE, WIDE_CHARTS
+from src.language import LANGUAGES, language, t
 from src.screens import SCREENS
 from src.style import read_asset, style_sheet
 
@@ -64,7 +65,7 @@ def choice_html(block, control, charts):
 
 
 def buttons_html(block, charts):
-    name = f"choice-{len(charts)}"
+    name = f"{language.get()}-{len(charts)}"
     options = "".join(
         f"<label><input type='radio' name='{name}' value='{key}'{' checked' if key == block['default'] else ''}>"
         f"<span>{escape(label)}</span></label>"
@@ -88,7 +89,7 @@ def select_html(block, charts):
 
 def compare_html(block, charts):
     options, (first, second) = block["options"], block["labels"]
-    lists = list_html(first, options, block["default"]) + list_html(second, {"": NO_COMPARISON, **options}, "")
+    lists = list_html(first, options, block["default"]) + list_html(second, {"": t(NO_COMPARISON), **options}, "")
     contents = {key: blocks_html(block["make"](key, "single"), charts) for key in options}
     return (
         f"<div class='choice'><div class='lists'>{lists}</div>"
@@ -118,12 +119,39 @@ def data_link(path, kind):
     return f"data:{kind};base64,{b64encode((ROOT / path).read_bytes()).decode()}"
 
 
+def in_both(tag, render):
+    versions = []
+    for code in LANGUAGES:
+        language.set(code)
+        versions.append(f"<{tag} lang='{code}'>{render(code)}</{tag}>")
+    language.set(LANGUAGES[0])
+    return "".join(versions)
+
+
+def text_in_both(text):
+    return in_both("span", lambda code: escape(t(text)))
+
+
+def merged(english, polish):
+    if english == polish:
+        return english
+    if isinstance(english, dict) and isinstance(polish, dict) and english.keys() == polish.keys():
+        return {key: merged(english[key], polish[key]) for key in english}
+    if isinstance(english, list) and isinstance(polish, list) and len(english) == len(polish):
+        return [merged(first, second) for first, second in zip(english, polish)]
+    return {"en": english, "pl": polish}
+
+
 def build_page():
-    charts = []
+    charts = {code: [] for code in LANGUAGES}
     screens = "".join(
-        f"<section data-screen='{name}'>{blocks_html(make(), charts)}</section>"
+        f"<section data-screen='{name}'>"
+        + in_both("div", lambda code: blocks_html(make(), charts[code]))
+        + "</section>"
         for name, (_, make) in SCREENS.items()
     )
+    navigation = "".join(f"<a href='#{name}'>{text_in_both(title)}</a>" for name, (title, _) in SCREENS.items())
+    all_charts = merged(charts["en"], charts["pl"])
     values = {
         "title": SITE_TITLE,
         "plotly": get_plotlyjs_version(),
@@ -132,10 +160,12 @@ def build_page():
         "font_latin_ext": data_link("static/afacad-latin-ext-wght-normal.woff2", "font/woff2"),
         "icon": data_link("assets/ball.svg", "image/svg+xml"),
         "logo": data_link("assets/statsbomb_logo.png", "image/png"),
-        "navigation": "".join(f"<a href='#{name}'>{title}</a>" for name, (title, _) in SCREENS.items()),
+        "navigation": navigation,
         "screens": screens,
-        "source": SOURCE_NOTE,
-        "charts": json.dumps(charts, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "problem": text_in_both("The charts could not be loaded. Check your internet connection and refresh the page."),
+        "source": text_in_both(SOURCE_NOTE),
+        "code": text_in_both("Code and SQL:"),
+        "charts": json.dumps(all_charts, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
         "script": read_asset("page.js"),
     }
     page = (ROOT / "template.html").read_text(encoding="utf-8")
@@ -146,4 +176,4 @@ def build_page():
 
 if __name__ == "__main__":
     OUTPUT.write_text(build_page(), encoding="utf-8", newline="\n")
-    print(f"Zapisano {OUTPUT.name}: {OUTPUT.stat().st_size / 1e6:.1f} MB")
+    print(f"Saved {OUTPUT.name}: {OUTPUT.stat().st_size / 1e6:.1f} MB")

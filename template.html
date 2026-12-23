@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
-<meta name="description" content="Co wyróżniało Leicester City w mistrzowskim sezonie 2015/16 i jak się przygotować na grę przeciwko niemu.">
+<meta name="description" content="What set Leicester City apart in the 2015/16 title season and how to prepare to play against them.">
 <link rel="icon" href="{{icon}}">
 <script defer src="https://cdn.plot.ly/plotly-basic-{{plotly}}.min.js"></script>
 <style>
@@ -14,14 +14,20 @@
 </style>
 </head>
 <body>
-<nav aria-label="Ekrany"><div>{{navigation}}</div></nav>
+<header>
+<nav aria-label="Screens">{{navigation}}</nav>
+<div class="languages" role="group" aria-label="Language">
+<button type="button" data-language="pl" lang="pl" title="Polski">PL</button>
+<button type="button" data-language="en" lang="en" title="English">EN</button>
+</div>
+</header>
 <main>
-<p class="problem" hidden>Nie udało się wczytać wykresów. Sprawdź połączenie z internetem i odśwież stronę.</p>
+<p class="problem" hidden>{{problem}}</p>
 {{screens}}
 </main>
 <footer>
 <img src="{{logo}}" alt="StatsBomb" width="170">
-<p>{{source}} Kod i SQL: <a href="https://github.com/inverse361/leicester-dashboard">github.com/inverse361/leicester-dashboard</a></p>
+<p>{{source}} {{code}} <a href="https://github.com/inverse361/leicester-dashboard">github.com/inverse361/leicester-dashboard</a></p>
 </footer>
 <script id="charts" type="application/json">{{charts}}</script>
 <script>

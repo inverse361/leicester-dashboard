@@ -21,24 +21,19 @@ a { color: var(--green); }
 p.note { margin: 1rem 0; color: var(--muted); }
 h2 + p.note { margin-top: 0; }
 
-nav { position: sticky; z-index: 5; top: 0; padding: 18px 1rem 0; pointer-events: none; }
-nav div {
-  display: flex;
-  width: max-content;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 6px;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border: 1px solid var(--nav-line);
-  border-radius: 999px;
-  background: var(--nav);
-  pointer-events: auto;
-}
+html[lang="en"] main [lang="pl"], html[lang="pl"] main [lang="en"],
+html[lang="en"] nav [lang="pl"], html[lang="pl"] nav [lang="en"],
+html[lang="en"] footer [lang="pl"], html[lang="pl"] footer [lang="en"] { display: none !important; }
+
+header { position: sticky; z-index: 5; top: 0; display: flex; justify-content: center; padding: 18px 1.5rem 0; pointer-events: none; }
+nav, .languages { border: 1px solid var(--nav-line); border-radius: 999px; background: var(--nav); pointer-events: auto; }
+nav { display: flex; min-width: 0; padding: 6px; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 nav a { padding: .55rem .9rem; border-radius: 999px; color: var(--text); line-height: 1.6; text-decoration: none; white-space: nowrap; }
 nav a:hover { background: var(--panel); }
 nav a[aria-current] { background: var(--text); color: var(--nav); font-weight: 650; }
+.languages { position: absolute; right: 1.5rem; display: flex; padding: 6px; gap: 2px; }
+.languages button { padding: .55rem .65rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; line-height: 1.6; cursor: pointer; }
+.languages button[aria-pressed="true"] { background: color-mix(in srgb, var(--green) 9%, transparent); color: var(--green); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
@@ -89,12 +84,14 @@ footer p { margin: 0; color: var(--muted); }
 main::after { content: ""; display: block; margin: 48px 0 0; border-top: 1px solid var(--line); }
 
 @media (max-width: 1000px) {
+  header { gap: 8px; }
+  .languages { position: static; flex: none; }
   .columns { display: block; }
 }
 @media (max-width: 640px) {
   main, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
   h1 { padding-top: 2.5rem; }
-  nav { padding: 10px .75rem 0; }
+  header { padding: 10px .75rem 0; }
   .panel { padding: 16px; }
   .chart { min-width: var(--wide); }
   .lists { grid-template-columns: 1fr; gap: 0; }
