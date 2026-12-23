@@ -43,7 +43,13 @@ def season_tiles(row):
             "xG",
             f"{number(row.xg_for)}:{number(row.xg_against)}",
             t("own: {place}", place=place(row.xg_for_rank)),
-            t("opponents: {place} (1st = lowest)", place=place(row.xg_against_rank)),
+            t(
+                "own without penalties: {xg} ({place})",
+                xg=number(row.xg_without_penalties),
+                place=place(row.xg_without_penalties_rank),
+            )
+            + "<br>"
+            + t("opponents: {place} (1st = lowest)", place=place(row.xg_against_rank)),
         ),
     ]
     return html(number_row(tiles))
@@ -61,6 +67,7 @@ def table_column(row):
         t("Goals scored"): with_rank(int(row.goals_for), row.goals_for_rank),
         t("Goals conceded"): with_rank(int(row.goals_against), row.goals_against_rank),
         t("Own xG"): with_rank(number(row.xg_for), row.xg_for_rank),
+        t("Own xG without penalties"): with_rank(number(row.xg_without_penalties), row.xg_without_penalties_rank),
         t("Opponent xG"): with_rank(number(row.xg_against), row.xg_against_rank),
         t("Own shots"): f"{int(row.shots_for)}",
         t("Opponent shots"): f"{int(row.shots_against)}",

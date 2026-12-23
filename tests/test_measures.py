@@ -1,6 +1,6 @@
 import pytest
 
-from src.config import LEICESTER_ID, MIN_MINUTES
+from src.config import LEICESTER_ID, MIN_MINUTES, ZONE_COLUMNS, ZONE_ROWS
 from src.database import run_measure
 
 RANKED_MEASURES = [
@@ -34,6 +34,22 @@ def test_goal_sources_sum_to_season_goals(connection):
     goals = leicester.groupby("side")["goals"].sum()
     assert goals["scored"] == 68
     assert goals["conceded"] == 36
+
+
+def test_every_entry_zone_has_twenty_teams_in_each_scope(connection):
+    frame = run_measure(connection, "conceded_entries")
+    teams = frame.groupby(["scope", "zone_column", "zone_row"])["team_id"].agg(["size", "nunique"])
+    assert len(teams) == 3 * ZONE_COLUMNS * ZONE_ROWS
+    assert (teams == 20).all(axis=None)
+
+
+def test_xg_without_penalties(connection):
+    season = run_measure(connection, "season_summary")
+    leicester = season[season["team_id"] == LEICESTER_ID].set_index("scope")
+    xg = leicester["xg_without_penalties"]
+    assert xg["all"] == pytest.approx(56.1, abs=0.05)
+    assert xg["home"] + xg["away"] == pytest.approx(xg["all"])
+    assert leicester["xg_without_penalties_rank"].to_dict() == {"all": 5, "away": 1, "home": 7}
 
 
 def test_match_summary_adds_up_to_season(connection):

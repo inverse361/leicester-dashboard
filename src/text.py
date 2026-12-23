@@ -1,3 +1,5 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 from src.language import is_polish, t
 
 OWN_GOAL = "Own goal"
@@ -5,7 +7,8 @@ ENDINGS = {1: "st", 2: "nd", 3: "rd"}
 
 
 def number(value, digits=1):
-    text = f"{value:.{digits}f}"
+    step = Decimal(1).scaleb(-digits)
+    text = str(Decimal(str(float(value))).quantize(step, rounding=ROUND_HALF_UP))
     return text.replace(".", ",") if is_polish() else text
 
 
@@ -40,16 +43,6 @@ def surname_chain(names):
 
 def scorer(name):
     return t(name) if name == OWN_GOAL else name
-
-
-def plural(count, forms):
-    count = int(count)
-    words = t(forms).split("|")
-    if count == 1:
-        return f"{count} {words[0]}"
-    if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
-        return f"{count} {words[1]}"
-    return f"{count} {words[-1]}"
 
 
 def compared_to(value, average, tolerance=0.1):

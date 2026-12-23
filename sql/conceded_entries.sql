@@ -19,11 +19,27 @@ team_zones AS (
     SELECT scope, team_id, zone_column, zone_row, COUNT(*) AS value
     FROM entries
     GROUP BY scope, team_id, zone_column, zone_row
+),
+zones AS (
+    SELECT zone_column::INTEGER AS zone_column, zone_row::INTEGER AS zone_row
+    FROM settings
+    CROSS JOIN range(zone_columns) AS column_numbers (zone_column)
+    CROSS JOIN range(zone_rows) AS row_numbers (zone_row)
+),
+all_combinations AS (
+    SELECT DISTINCT scope, team_id, zone_column, zone_row
+    FROM match_scopes
+    CROSS JOIN zones
+),
+filled AS (
+    SELECT scope, team_id, zone_column, zone_row, COALESCE(value, 0) AS value
+    FROM all_combinations
+    LEFT JOIN team_zones USING (scope, team_id, zone_column, zone_row)
 )
 SELECT
     *,
     AVG(value) OVER same_zone AS league_average,
     RANK() OVER (same_zone ORDER BY value DESC) AS league_rank
-FROM team_zones
+FROM filled
 WINDOW same_zone AS (PARTITION BY scope, zone_column, zone_row)
 ORDER BY scope, team_id, zone_column, zone_row;

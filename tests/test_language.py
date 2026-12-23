@@ -8,7 +8,7 @@ from src.language import POLISH, language, separators, t
 from src.measures import load
 from src.screens import SCREENS
 from src.screens.players import MEASURE_LABELS, PEER_NAMES, SHORT_LABELS
-from src.text import number, place, plural, rank_text
+from src.text import number, place, rank_text
 
 
 @pytest.fixture
@@ -29,9 +29,8 @@ def texts_in_code():
         node.args[0].value
         for node in calls
         if isinstance(node, ast.Call)
-        and getattr(node.func, "id", "") in ("t", "text_in_both", "plural")
+        and getattr(node.func, "id", "") in ("t", "text_in_both")
         and node.args
-        and isinstance(node.args[-1 if node.func.id == "plural" else 0], ast.Constant)
         and isinstance(node.args[0], ast.Constant)
     }
 
@@ -58,13 +57,9 @@ def test_english_numbers_and_ranks():
     assert (number(7.74), separators()) == ("7.7", ".,")
     assert [rank_text(rank) for rank in (1, 2, 3, 4, 11, 12, 13)] == ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th"]
     assert place(2) == "2nd of 20"
-    assert [plural(count, "shot|shots") for count in (0, 1, 2, 5)] == ["0 shots", "1 shot", "2 shots", "5 shots"]
 
 
 def test_polish_numbers_and_ranks(polish):
     assert (number(7.74), separators()) == ("7,7", ", ")
     assert place(2) == "2. miejsce na 20"
-    assert [plural(count, "shot|shots") for count in (1, 2, 5, 12, 22)] == [
-        "1 strzał", "2 strzały", "5 strzałów", "12 strzałów", "22 strzały",
-    ]
     assert t("Goals") == "Gole"
