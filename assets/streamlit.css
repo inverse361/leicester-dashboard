@@ -43,7 +43,7 @@
   [class*="st-key-panel_"] { padding: 16px; }
 }
 .st-key-language { position: fixed; z-index: 999991; top: 8px; right: 1.5rem; width: auto; padding: 6px; border: 1px solid var(--nav-line); border-radius: 999px; background: var(--nav); }
-.st-key-language button { min-height: 2.75rem; border: 0 !important; border-radius: 999px !important; background: none; color: var(--muted); }
+.st-key-language button { width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0 !important; border-radius: 999px !important; background: none; color: var(--muted); }
 .st-key-language button[aria-checked="true"] { background: color-mix(in srgb, var(--green) 9%, transparent); color: var(--green); }
 
 .st-key-pair table { table-layout: fixed; }

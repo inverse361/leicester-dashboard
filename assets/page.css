@@ -32,7 +32,7 @@ nav a { padding: .55rem .9rem; border-radius: 999px; color: var(--text); line-he
 nav a:hover { background: var(--panel); }
 nav a[aria-current] { background: var(--text); color: var(--nav); font-weight: 650; }
 .languages { position: absolute; right: 1.5rem; display: flex; padding: 6px; gap: 2px; }
-.languages button { padding: .55rem .65rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; line-height: 1.6; cursor: pointer; }
+.languages button { width: 2.7rem; padding: .55rem 0; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; line-height: 1.6; cursor: pointer; }
 .languages button[aria-pressed="true"] { background: color-mix(in srgb, var(--green) 9%, transparent); color: var(--green); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
