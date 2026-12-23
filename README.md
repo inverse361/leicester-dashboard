@@ -33,7 +33,7 @@ w pierwszych sekundach po odbiorze piłki. Każda miara drużynowa ma obok śred
 
 ## Jak uruchomić
 
-Potrzebny jest Python 3.12 lub nowszy (projekt sprawdzony na 3.15) i około 1,5 GB wolnego miejsca.
+Potrzebny jest Python 3.12 lub nowszy (projekt sprawdzony na 3.15) i około 2 GB wolnego miejsca.
 Polecenia dla PowerShell, w folderze projektu:
 
 ```powershell
