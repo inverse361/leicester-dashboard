@@ -70,10 +70,10 @@ def with_average_row(frame):
     return pd.concat([frame[["team", "team_id", "value"]], average]).sort_values("value")
 
 
-def add_rounded_bars(figure, values, names, text, colors, hovertemplate, customdata=None):
+def add_rounded_bars(figure, values, names, text, colors, hovertemplate, customdata=None, series=None):
     figure.add_trace(
         go.Bar(
-            x=values, y=names, base=[BAR_START] * len(names), orientation="h", marker=dict(color=colors),
+            name=series, x=values, y=names, base=[BAR_START] * len(names), orientation="h", marker=dict(color=colors),
             text=[f"{TEXT_GAP}{value}" for value in text], textposition="outside", cliponaxis=False,
             customdata=customdata, hovertemplate=hovertemplate,
         )
@@ -106,6 +106,22 @@ def league_bars(frame, suffix="%", height=600):
         tickvals=ordered["team"],
         ticktext=[highlight(row.team, row.team_id) for row in ordered.itertuples()],
     )
+    return figure
+
+
+def window_bars(rows, height=300):
+    figure = base_chart(height)
+    names = [f"<b>{row.window_seconds} sekund</b><br>{int(row.league_rank)}. miejsce" for row in rows]
+    leicester = [row.value for row in rows]
+    average = [row.league_average for row in rows]
+    for series, values, color in (("Leicester", leicester, BLUE), ("średnia ligi", average, MUTED)):
+        add_rounded_bars(
+            figure, values, names, [number(value) + "%" for value in values], color,
+            f"{series}:%{{text}}<extra></extra>", series=series,
+        )
+    figure.update_layout(barmode="group", bargap=0.3, bargroupgap=0.12)
+    figure.update_xaxes(range=[0, BAR_HEADROOM * max(leicester + average)])
+    figure.update_yaxes(autorange="reversed")
     return figure
 
 

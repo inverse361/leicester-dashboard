@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from src.charts import compare_bars, league_bars
+from src.charts import league_bars, window_bars
 from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WINDOWS
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, route_map
@@ -99,19 +99,13 @@ def show_league():
 
 def show_windows():
     rows = [shot_row(window=window) for window in SHOT_WINDOWS]
+    lowest = max(int(row.league_rank) for row in rows)
+    others = " albo ".join(str(window) for window in SHOT_WINDOWS if window != SHOT_WINDOW)
     chart_block(
-        f"Czy wynik zależy od progu {SHOT_WINDOW} sekund?",
-        "Miejsce Leicester w lidze przy różnych progach: "
-        + ", ".join(f"{row.window_seconds} s: {int(row.league_rank)}." for row in rows)
-        + " Wniosek się nie zmienia.",
-        compare_bars(
-            [f"{row.window_seconds} s" for row in rows],
-            [row.value for row in rows],
-            [row.league_average for row in rows],
-            ("Leicester", "średnia ligi"),
-            suffix="%",
-            height=320,
-        ),
+        f"A gdyby zamiast {SHOT_WINDOW} sekund przyjąć {others}?",
+        f"Granicę {SHOT_WINDOW} sekund wybraliśmy sami, więc sprawdzamy też inne. Paski pokazują, jaka część odbiorów "
+        f"kończyła się strzałem w tym czasie. Za każdym razem Leicester jest co najmniej na {lowest}. miejscu w lidze.",
+        window_bars(rows),
         "windows",
     )
 
