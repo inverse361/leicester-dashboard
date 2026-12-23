@@ -10,6 +10,12 @@ def place(rank):
     return f"{int(rank)}. miejsce na 20"
 
 
+def place_from_top(rank):
+    if int(rank) == 1:
+        return "najwięcej w lidze"
+    return f"{int(rank)}. najwyższy wynik w lidze"
+
+
 def plural(count, one, few, many):
     count = int(count)
     if count == 1:

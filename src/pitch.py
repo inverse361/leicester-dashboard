@@ -122,8 +122,8 @@ def recovery_groups(recoveries):
     danger = recoveries["danger_in_window"] & ~shot
     return [
         ("bez zagrożenia", recoveries[~shot & ~danger], dict(color=MUTED, size=7, opacity=0.35)),
-        ("wejście w pole karne w 15 s", recoveries[danger], dict(color=BLUE, size=10, opacity=0.6)),
-        ("strzał w 15 s", recoveries[shot], dict(color=ORANGE, size=13, symbol="diamond")),
+        ("wejście w pole karne w 15 s", recoveries[danger], dict(color=BLUE, size=9, symbol="circle-open")),
+        ("strzał w 15 s", recoveries[shot], dict(color=BLUE, size=13, symbol="diamond")),
     ]
 
 
@@ -138,7 +138,7 @@ def recovery_map(recoveries, height=460):
                 name=f"{name} ({len(part)})",
                 text=recovery_hover(part),
                 hovertemplate="%{text}<extra></extra>",
-                marker=dict(line=dict(color=PANEL, width=1), **marker),
+                marker=dict(line=dict(color=BLUE if name.startswith("wejście") else PANEL, width=1.5), **marker),
             )
         )
     return figure
@@ -193,9 +193,9 @@ def route_map(actions, height=620):
     )
     spells = actions.groupby(["match_id", "spell_id"])
     first, last = spells.head(1), spells.tail(1)
-    add_route_markers(figure, first, "odbiór", "circle", TEXT, 9)
+    add_route_markers(figure, first, "odbiór", "circle", MUTED, 9)
     add_route_markers(figure, last[~last["is_goal"]], "strzał", "diamond", BLUE, 11)
-    add_route_markers(figure, last[last["is_goal"]], "gol", "star", ORANGE, 16)
+    add_route_markers(figure, last[last["is_goal"]], "gol", "star", TEXT, 16)
     return figure
 
 
@@ -244,7 +244,10 @@ def draw_zones(zones, labels, hovers, color, direction, height):
 
 def danger_zone_label(zone):
     warning = "*" if zone.recoveries < MIN_ZONE_RECOVERIES else ""
-    return f"<b>{percent(zone.value, 0)}{warning}</b><br>{int(zone.dangerous)} z {int(zone.recoveries)}"
+    return (
+        f"<b>{percent(zone.value, 0)}{warning}</b><br>{int(zone.dangerous)} z {int(zone.recoveries)}"
+        f"<br>liga {percent(zone.league_average, 0)}"
+    )
 
 
 def danger_zone_hover(zone):

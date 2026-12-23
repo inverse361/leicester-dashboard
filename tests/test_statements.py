@@ -1,0 +1,43 @@
+from src.config import LEICESTER_ID
+from src.database import run_measure
+
+
+def leicester(connection, name, **conditions):
+    frame = run_measure(connection, name)
+    frame = frame[(frame["team_id"] == LEICESTER_ID) & (frame["scope"] == conditions.pop("scope", "all"))]
+    for column, value in conditions.items():
+        frame = frame[frame[column] == value]
+    return frame.iloc[0]
+
+
+def test_recovery_statement_holds_for_every_window_and_definition(connection):
+    for window in (10, 15, 20):
+        for definition in ("pełna", "bez pierwszego kontaktu"):
+            row = leicester(connection, "shot_after_recovery", window_seconds=window, definition=definition)
+            assert row["league_rank"] <= 3
+
+
+def test_deep_recovery_statement(connection):
+    row = leicester(connection, "recoveries_by_third", side="własne odbiory", third="tercja obronna")
+    assert row["league_rank"] <= 3
+
+
+def test_counters_and_pressing_statement(connection):
+    counters, ppda = leicester(connection, "counter_attacks"), leicester(connection, "ppda")
+    assert counters["counters_rank"] == 1
+    assert ppda["value"] > ppda["league_average"]
+    assert ppda["league_rank"] > 10
+
+
+def test_weakness_statements(connection):
+    crosses = leicester(connection, "conceded_profile", measure="Celne dośrodkowania rywali")
+    headers = leicester(connection, "conceded_profile", measure="xG rywali po strzałach głową")
+    corners = leicester(connection, "conceded_profile", scope="home", measure="xG rywali po rożnych")
+    assert max(crosses["league_rank"], headers["league_rank"], corners["league_rank"]) <= 3
+    assert leicester(connection, "ppda", scope="home")["league_rank"] >= 15
+
+
+def test_high_press_against_leicester_statement(connection):
+    row = leicester(connection, "recoveries_by_third", side="odbiory rywali", third="tercja ataku")
+    assert row["value"] < row["league_average"]
+    assert row["league_rank"] >= 15

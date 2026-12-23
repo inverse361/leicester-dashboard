@@ -1,3 +1,4 @@
+import pandas as pd
 import plotly.graph_objects as go
 
 from src.config import BACKGROUND, BLUE, LEICESTER_ID, LINE, MUTED, ORANGE, PANEL, TEXT
@@ -58,26 +59,25 @@ def xg_race(leicester_shots, rival_shots, rival_name, height=340):
     return figure
 
 
-def league_bars(frame, suffix="%", height=520):
-    ordered = frame.sort_values("value", ascending=True)
-    is_leicester = ordered["team_id"] == LEICESTER_ID
+def with_average_row(frame):
+    average = pd.DataFrame([{"team": "średnia ligi", "team_id": 0, "value": frame["value"].mean()}])
+    return pd.concat([frame[["team", "team_id", "value"]], average]).sort_values("value")
+
+
+def league_bars(frame, suffix="%", height=560):
+    ordered = with_average_row(frame)
+    colors = {LEICESTER_ID: BLUE, 0: MUTED}
     figure = base_chart(height, legend=False)
     figure.add_trace(
         go.Bar(
             x=ordered["value"], y=ordered["team"], orientation="h",
-            marker=dict(color=[BLUE if flag else LINE for flag in is_leicester]),
+            marker=dict(color=[colors.get(team_id, LINE) for team_id in ordered["team_id"]]),
             text=[number(value) + suffix for value in ordered["value"]],
             textposition="outside", cliponaxis=False,
             hovertemplate="%{y}: %{text}<extra></extra>",
         )
     )
-    average = ordered["value"].mean()
-    figure.add_vline(x=average, line=dict(color=MUTED, width=1.5, dash="dash"))
-    figure.add_annotation(
-        x=average, y=1.0, yref="paper", yanchor="bottom", showarrow=False,
-        text=f"średnia ligi {number(average)}{suffix}", font=dict(color=MUTED, size=12),
-    )
-    figure.update_layout(margin=dict(l=8, r=40, t=28, b=8))
+    figure.update_layout(margin=dict(l=8, r=40, t=8, b=8))
     figure.update_xaxes(visible=False)
     figure.update_yaxes(showgrid=False)
     return figure
@@ -94,10 +94,10 @@ def add_grouped_bar(figure, categories, values, name, color, digits, suffix):
     )
 
 
-def compare_bars(categories, first, second, names, colors=(BLUE, MUTED), digits=1, suffix="", height=340):
+def compare_bars(categories, first, second, names, colors=(BLUE, MUTED), digits=(1, 1), suffix="", height=340):
     figure = base_chart(height)
-    add_grouped_bar(figure, categories, first, names[0], colors[0], digits, suffix)
-    add_grouped_bar(figure, categories, second, names[1], colors[1], digits, suffix)
+    add_grouped_bar(figure, categories, first, names[0], colors[0], digits[0], suffix)
+    add_grouped_bar(figure, categories, second, names[1], colors[1], digits[1], suffix)
     figure.update_layout(barmode="group", bargroupgap=0.08)
     figure.update_xaxes(showgrid=False)
     figure.update_yaxes(visible=False, range=[0, 1.18 * max(max(first), max(second), 0.1)])
