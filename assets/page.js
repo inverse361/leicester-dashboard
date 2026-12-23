@@ -24,17 +24,31 @@ function drawChart(box) {
   const { data, layout } = charts[box.dataset.chart];
   const height = chartHeight(layout, box.clientWidth);
   if (box.classList.contains("js-plotly-plot")) {
-    Plotly.relayout(box, { width: box.clientWidth, height });
-    return;
+    return Plotly.relayout(box, { width: box.clientWidth, height, "margin.t": layout.margin.t, "margin.b": layout.margin.b });
   }
   const translated = inLanguage({ data, layout }, page.lang);
-  Plotly.newPlot(box, translated.data, { ...translated.layout, width: box.clientWidth, height }, { displayModeBar: false });
+  return Plotly.newPlot(box, translated.data, { ...translated.layout, width: box.clientWidth, height }, { displayModeBar: false });
 }
 
-function drawVisibleCharts() {
+function visibleCharts(parent) {
+  return [...parent.querySelectorAll(".chart")].filter((box) => box.offsetParent);
+}
+
+function alignPair(pair) {
+  const [first, second] = [...pair.children].filter((variant) => !variant.hidden).map(visibleCharts);
+  first.forEach((box, index) => {
+    const boxes = [box, second[index]];
+    const largest = (side) => Math.max(...boxes.map((chart) => chart._fullLayout._size[side]));
+    const margins = { "margin.t": largest("t"), "margin.b": largest("b") };
+    boxes.forEach((chart) => Plotly.relayout(chart, margins));
+  });
+}
+
+async function drawVisibleCharts() {
   if (!ready) return;
-  document.querySelectorAll(".chart").forEach((box) => {
-    if (box.offsetParent) drawChart(box);
+  await Promise.all(visibleCharts(document).map(drawChart));
+  document.querySelectorAll(".pair").forEach((pair) => {
+    if (pair.offsetParent) alignPair(pair);
   });
 }
 

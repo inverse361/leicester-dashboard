@@ -11,6 +11,7 @@ LABEL_GAP = 12
 TEXT_GAP = "\u00a0"
 BAR_START = 1e-6
 BAR_HEADROOM = 1.25
+RACE_LEGEND_HEIGHT = 68
 RACE_BALL_MINUTES = 6
 RACE_BALL_SHARE = 0.08
 
@@ -66,6 +67,7 @@ def add_race_goals(figure, shots, name, color, highest):
 
 def xg_race(leicester_shots, rival_shots, rival_name, height=340):
     figure = base_chart(height)
+    figure.update_layout(margin=dict(t=RACE_LEGEND_HEIGHT))
     last_minute = max([90, *match_clock(leicester_shots), *match_clock(rival_shots)])
     add_xg_line(figure, leicester_shots, "Leicester", BLUE, last_minute)
     add_xg_line(figure, rival_shots, rival_name, GREEN, last_minute)

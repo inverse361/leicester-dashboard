@@ -72,9 +72,10 @@ def show_compare(block):
     if other in (None, chosen):
         show(block["make"](chosen, "single"))
         return
-    for column, key in zip(st.columns(2, gap="medium"), (chosen, other)):
-        with column:
-            show(block["make"](key, "pair"))
+    with st.container(key="pair"):
+        for column, key in zip(st.columns(2, gap="medium"), (chosen, other)):
+            with column:
+                show(block["make"](key, "pair"))
 
 
 SHOW = {

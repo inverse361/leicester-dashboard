@@ -23,6 +23,7 @@ from src.text import number, percent, rank_text, scorer
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
 ROUTE_BALL = 3.2
+TWO_ROW_LEGEND = 62
 
 
 def rectangle(x0, y0, x1, y1):
@@ -64,7 +65,9 @@ def draw_pitch(height=460, direction=None, labels=None):
         hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
     )
     figure.update_xaxes(range=[-3, 123], visible=False, constrain="domain")
-    figure.update_yaxes(range=[82, -8], visible=False, scaleanchor="x", scaleratio=1, constrain="domain")
+    figure.update_yaxes(
+        range=[82, -8], visible=False, scaleanchor="x", scaleratio=1, constrain="domain", constraintoward="top"
+    )
     return figure
 
 
@@ -108,7 +111,7 @@ def shot_map(leicester_shots, rival_shots, rival_name, height=430):
         direction_label("Leicester →", 120, "right"),
     ]
     figure = draw_pitch(height, labels=labels)
-    figure.update_layout(legend=dict(itemsizing="constant"))
+    figure.update_layout(legend=dict(itemsizing="constant"), margin=dict(b=TWO_ROW_LEGEND))
     add_shots(figure, leicester_shots, "Leicester", BLUE)
     add_shots(figure, flipped(rival_shots), rival_name, GREEN)
     return figure
@@ -140,6 +143,7 @@ def recovery_groups(recoveries):
 
 def recovery_map(recoveries, height=430):
     figure = draw_pitch(height)
+    figure.update_layout(margin=dict(b=TWO_ROW_LEGEND))
     for name, part, outline, marker in recovery_groups(recoveries):
         figure.add_trace(
             go.Scatter(
