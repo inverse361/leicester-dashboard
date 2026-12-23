@@ -1,6 +1,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 
+from src.ball import add_goals
 from src.config import BACKGROUND, BLUE, LEICESTER_ID, LINE, MUTED, ORANGE, PANEL, TEXT
 from src.text import number
 
@@ -9,6 +10,8 @@ LABEL_GAP = 12
 TEXT_GAP = "\u00a0"
 BAR_START = 1e-6
 BAR_HEADROOM = 1.25
+RACE_BALL_MINUTES = 6
+RACE_BALL_SHARE = 0.08
 
 
 def base_chart(height=360, legend=True):
@@ -45,13 +48,15 @@ def add_xg_line(figure, shots, name, color, last_minute):
             hovertemplate=f"{name}<br>%{{x:.0f}}. min<br>xG %{{y:.2f}}<extra></extra>",
         )
     )
+
+
+def add_race_goals(figure, shots, name, color, highest):
     goals = shots[shots["is_goal"]]
-    figure.add_trace(
-        go.Scatter(
-            x=match_clock(goals), y=goals["xg_so_far"], mode="markers", name=f"{name}: gol",
-            text=goals["player_name"], hovertemplate="Gol: %{text}<br>%{x:.0f}. min<extra></extra>",
-            marker=dict(symbol="star", size=15, color=color, line=dict(color=TEXT, width=1.5)),
-        )
+    minutes = match_clock(goals)
+    hovers = [f"Gol: {player}<br>{minute:.0f}. min" for player, minute in zip(goals["player_name"], minutes)]
+    add_goals(
+        figure, minutes, goals["xg_so_far"], hovers, f"{name}: gol", color,
+        [RACE_BALL_MINUTES] * len(goals), [RACE_BALL_SHARE * highest] * len(goals),
     )
 
 
@@ -60,8 +65,14 @@ def xg_race(leicester_shots, rival_shots, rival_name, height=340):
     last_minute = max([90, *match_clock(leicester_shots), *match_clock(rival_shots)])
     add_xg_line(figure, leicester_shots, "Leicester", BLUE, last_minute)
     add_xg_line(figure, rival_shots, rival_name, ORANGE, last_minute)
-    figure.update_xaxes(title="minuta", tickvals=[0, 15, 30, 45, 60, 75, 90], showgrid=False)
-    figure.update_yaxes(title="suma xG", rangemode="tozero")
+    highest = max(leicester_shots["xg"].sum(), rival_shots["xg"].sum())
+    add_race_goals(figure, leicester_shots, "Leicester", BLUE, highest)
+    add_race_goals(figure, rival_shots, rival_name, ORANGE, highest)
+    figure.update_xaxes(
+        title="minuta", tickvals=[0, 15, 30, 45, 60, 75, 90], showgrid=False, zeroline=False,
+        range=[-RACE_BALL_MINUTES / 2, last_minute + RACE_BALL_MINUTES / 2],
+    )
+    figure.update_yaxes(title="suma xG", range=[-0.05 * highest, 1.08 * highest])
     return figure
 
 

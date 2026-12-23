@@ -1,9 +1,9 @@
 import pandas as pd
 
-from src.charts import league_bars
+from src.charts import league_bars, xg_race
 from src.config import LEICESTER_ID
 from src.database import run_measure
-from src.pitch import ZONE_WIDTH, danger_zone_map, entry_zone_map
+from src.pitch import ZONE_WIDTH, danger_zone_map, entry_zone_map, shot_map
 
 
 def test_league_bars_show_values_from_zero():
@@ -28,3 +28,10 @@ def test_every_zone_is_coloured_and_higher_value_is_stronger(connection):
         assert len(opacities) == len(zones)
         ordered = [opacities[(row.zone_column, row.zone_row)] for row in zones.itertuples()]
         assert ordered == sorted(ordered)
+
+
+def test_every_goal_has_a_ball(connection):
+    shots = run_measure(connection, "match_shots", {"match_id": 3754290})
+    own, rival = shots[shots["team_id"] == LEICESTER_ID], shots[shots["team_id"] != LEICESTER_ID]
+    for draw in (shot_map, xg_race):
+        assert len(draw(own, rival, "Manchester City").layout.images) == 4

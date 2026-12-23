@@ -73,7 +73,7 @@ def numbers_table(leicester, rival):
 def shot_block(match_id, own_shots, rival_shots, rival):
     chart_block(
         "Mapa strzałów",
-        "Większy znak to lepsza sytuacja (wyższe xG), gwiazdka to gol. Leicester atakuje w prawo, rywal w lewo.",
+        "Większy znak to lepsza sytuacja (wyższe xG), piłka to gol. Leicester atakuje w prawo, rywal w lewo.",
         shot_map(own_shots, rival_shots, rival.team),
         f"shots_{match_id}",
     )
@@ -91,7 +91,7 @@ def recovery_block(match_id):
 def race_block(match_id, own_shots, rival_shots, rival):
     chart_block(
         "Jak narastało xG",
-        "Każdy schodek to strzał: im wyższy, tym lepsza okazja. Gwiazdka oznacza gola.",
+        "Każdy schodek to strzał: im wyższy, tym lepsza okazja. Piłka oznacza gola.",
         xg_race(own_shots, rival_shots, rival.team),
         f"race_{match_id}",
     )

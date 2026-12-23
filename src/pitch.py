@@ -1,5 +1,6 @@
 import plotly.graph_objects as go
 
+from src.ball import add_goals
 from src.config import (
     BACKGROUND,
     BLUE,
@@ -19,6 +20,7 @@ from src.text import number, percent
 
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
+ROUTE_BALL = 3.2
 ZONE_FONT = "Source Sans, sans-serif"
 
 
@@ -78,25 +80,25 @@ def shot_hover(shots):
 
 
 def add_shots(figure, shots, name, color):
-    for is_goal, label in ((False, name), (True, f"{name}: gol")):
-        part = shots[shots["is_goal"] == is_goal]
-        figure.add_trace(
-            go.Scatter(
-                x=part["x"],
-                y=part["y"],
-                mode="markers",
-                name=label,
-                text=shot_hover(part),
-                hovertemplate="%{text}<extra></extra>",
-                marker=dict(
-                    size=9 + 32 * part["xg"] ** 0.5,
-                    color=color,
-                    opacity=1 if is_goal else 0.45,
-                    symbol="star" if is_goal else "circle",
-                    line=dict(color=TEXT if is_goal else PANEL, width=1.5),
-                ),
-            )
+    missed, goals = shots[~shots["is_goal"]], shots[shots["is_goal"]]
+    figure.add_trace(
+        go.Scatter(
+            x=missed["x"],
+            y=missed["y"],
+            mode="markers",
+            name=name,
+            text=shot_hover(missed),
+            hovertemplate="%{text}<extra></extra>",
+            marker=dict(
+                size=9 + 32 * missed["xg"] ** 0.5,
+                color=color,
+                opacity=0.45,
+                line=dict(color=PANEL, width=1.5),
+            ),
         )
+    )
+    sizes = 3 + 6.5 * goals["xg"] ** 0.5
+    add_goals(figure, goals["x"], goals["y"], shot_hover(goals), f"{name}: gol", color, sizes, sizes)
 
 
 def shot_map(leicester_shots, rival_shots, rival_name, height=460):
@@ -197,7 +199,10 @@ def route_map(actions, height=620):
     first, last = spells.head(1), spells.tail(1)
     add_route_markers(figure, first, "odbiór", "circle", MUTED, 9)
     add_route_markers(figure, last[~last["is_goal"]], "strzał", "diamond", BLUE, 11)
-    add_route_markers(figure, last[last["is_goal"]], "gol", "star", TEXT, 16)
+    goals = last[last["is_goal"]]
+    if len(goals):
+        sizes = [ROUTE_BALL] * len(goals)
+        add_goals(figure, goals["x"], goals["y"], route_hover(goals), "gol", BLUE, sizes, sizes)
     return figure
 
 
