@@ -17,7 +17,8 @@ from src.config import (
     ZONE_COLUMNS,
     ZONE_ROWS,
 )
-from src.text import number, percent
+from src.language import separators, t
+from src.text import number, percent, rank_text, scorer
 
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
@@ -48,17 +49,17 @@ def direction_label(text, x, anchor, color=MUTED):
     )
 
 
-def draw_pitch(height=460, direction="Kierunek ataku Leicester →", labels=None):
+def draw_pitch(height=460, direction=None, labels=None):
     figure = go.Figure()
     figure.update_layout(
         shapes=pitch_shapes(),
-        annotations=labels or [direction_label(direction, 60, "center")],
+        annotations=labels or [direction_label(direction or t("Leicester attacking direction →"), 60, "center")],
         height=height,
         margin=dict(l=4, r=4, t=4, b=4),
         paper_bgcolor=PANEL,
         plot_bgcolor=PANEL,
         font=dict(color=TEXT, size=14, family=FONT),
-        separators=", ",
+        separators=separators(),
         legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.01, yanchor="top"),
         hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
     )
@@ -73,8 +74,8 @@ def flipped(frame):
 
 def shot_hover(shots):
     return [
-        f"{row.player_name}, {row.minute + 1}. min<br>xG {number(row.xg, 2)}"
-        + (" · gol" if row.is_goal else "")
+        f"{scorer(row.player_name)}, {t('minute {minute}', minute=row.minute + 1)}<br>xG {number(row.xg, 2)}"
+        + (f" · {t('goal')}" if row.is_goal else "")
         for row in shots.itertuples()
     ]
 
@@ -98,7 +99,7 @@ def add_shots(figure, shots, name, color):
         )
     )
     sizes = 3 + 6.5 * goals["xg"] ** 0.5
-    add_goals(figure, goals["x"], goals["y"], shot_hover(goals), f"{name}: gol", color, sizes, sizes)
+    add_goals(figure, goals["x"], goals["y"], shot_hover(goals), t("{team}: goal", team=name), color, sizes, sizes)
 
 
 def shot_map(leicester_shots, rival_shots, rival_name, height=430):
@@ -115,8 +116,8 @@ def shot_map(leicester_shots, rival_shots, rival_name, height=430):
 
 def recovery_hover(recoveries):
     return [
-        f"{row.player_name}<br>{row.recovery_kind}"
-        + (f"<br>strzał po {number(row.seconds_to_shot)} s" if row.shot_in_window else "")
+        f"{row.player_name}<br>{t(row.recovery_kind)}"
+        + (f"<br>{t('shot after {seconds} s', seconds=number(row.seconds_to_shot))}" if row.shot_in_window else "")
         for row in recoveries.itertuples()
     ]
 
@@ -125,15 +126,21 @@ def recovery_groups(recoveries):
     shot = recoveries["shot_in_window"]
     danger = recoveries["danger_in_window"] & ~shot
     return [
-        ("bez zagrożenia", recoveries[~shot & ~danger], dict(color=MUTED, size=7, opacity=0.35)),
-        (f"wejście w pole karne w {SHOT_WINDOW} s", recoveries[danger], dict(color=BLUE, size=9, symbol="circle-open")),
-        (f"strzał w {SHOT_WINDOW} s", recoveries[shot], dict(color=BLUE, size=13, symbol="diamond")),
+        (t("no threat"), recoveries[~shot & ~danger], PANEL, dict(color=MUTED, size=7, opacity=0.35)),
+        (
+            t("entry into the box within {window} s", window=SHOT_WINDOW),
+            recoveries[danger], BLUE, dict(color=BLUE, size=9, symbol="circle-open"),
+        ),
+        (
+            t("shot within {window} s", window=SHOT_WINDOW),
+            recoveries[shot], PANEL, dict(color=BLUE, size=13, symbol="diamond"),
+        ),
     ]
 
 
 def recovery_map(recoveries, height=430):
     figure = draw_pitch(height)
-    for name, part, marker in recovery_groups(recoveries):
+    for name, part, outline, marker in recovery_groups(recoveries):
         figure.add_trace(
             go.Scatter(
                 x=part["x"],
@@ -142,7 +149,7 @@ def recovery_map(recoveries, height=430):
                 name=f"{name} ({len(part)})",
                 text=recovery_hover(part),
                 hovertemplate="%{text}<extra></extra>",
-                marker=dict(line=dict(color=BLUE if name.startswith("wejście") else PANEL, width=1.5), **marker),
+                marker=dict(line=dict(color=outline, width=1.5), **marker),
             )
         )
     return figure
@@ -165,7 +172,7 @@ def route_points(actions):
 def route_hover(route_ends):
     return [
         f"{row.player_name}<br>{row.opponent}, {row.match_date}"
-        f"<br>{number(row.seconds_to_shot)} s od odbioru do strzału<br>xG {number(row.xg, 2)}"
+        f"<br>{t('{seconds} s from recovery to shot', seconds=number(row.seconds_to_shot))}<br>xG {number(row.xg, 2)}"
         for row in route_ends.itertuples()
     ]
 
@@ -190,19 +197,19 @@ def route_map(actions, height=620):
     xs, ys = route_points(actions)
     figure.add_trace(
         go.Scatter(
-            x=xs, y=ys, mode="lines", name="droga piłki", hoverinfo="skip",
+            x=xs, y=ys, mode="lines", name=t("ball path"), hoverinfo="skip",
             line=dict(color=BLUE, width=2 if count <= 40 else 1.2),
             opacity=0.7 if count <= 40 else 0.3,
         )
     )
     spells = actions.groupby(["match_id", "spell_id"])
     first, last = spells.head(1), spells.tail(1)
-    add_route_markers(figure, first, "odbiór", "circle", MUTED, 9)
-    add_route_markers(figure, last[~last["is_goal"]], "strzał", "diamond", BLUE, 11)
+    add_route_markers(figure, first, t("recovery"), "circle", MUTED, 9)
+    add_route_markers(figure, last[~last["is_goal"]], t("shot"), "diamond", BLUE, 11)
     goals = last[last["is_goal"]]
     if len(goals):
         sizes = [ROUTE_BALL] * len(goals)
-        add_goals(figure, goals["x"], goals["y"], route_hover(goals), "gol", BLUE, sizes, sizes)
+        add_goals(figure, goals["x"], goals["y"], route_hover(goals), t("goal"), BLUE, sizes, sizes)
     return figure
 
 
@@ -255,19 +262,20 @@ def danger_zone_label(zone):
     warning = "*" if zone.recoveries < MIN_ZONE_RECOVERIES else ""
     return zone_text(
         f"{percent(zone.value, 0)}{warning}",
-        f"{int(zone.dangerous)} z {int(zone.recoveries)}",
-        f"liga {percent(zone.league_average, 0)}",
+        t("{count} of {total}", count=int(zone.dangerous), total=int(zone.recoveries)),
+        t("league {value}", value=percent(zone.league_average, 0)),
     )
 
 
 def danger_zone_hover(zone):
-    return (
-        f"Leicester: {percent(zone.value)}<br>Średnia ligi: {percent(zone.league_average)}"
-        f"<br>Miejsce w lidze: {int(zone.league_rank)}"
-    )
+    return "<br>".join([
+        f"Leicester: {percent(zone.value)}",
+        t("League average: {value}", value=percent(zone.league_average)),
+        t("League rank: {rank}", rank=int(zone.league_rank)),
+    ])
 
 
-def danger_zone_map(zones, color=BLUE, direction="Kierunek ataku Leicester →", height=385):
+def danger_zone_map(zones, color=BLUE, direction=None, height=385):
     labels = [danger_zone_label(zone) for zone in zones.itertuples()]
     hovers = [danger_zone_hover(zone) for zone in zones.itertuples()]
     return draw_zones(zones, labels, hovers, color, direction, height)
@@ -280,11 +288,19 @@ def flipped_zones(zones):
     )
 
 
+def entry_zone_label(zone):
+    return zone_text(int(zone.value), t("league {value}", value=number(zone.league_average, 0)))
+
+
+def entry_zone_hover(zone):
+    return "<br>".join([
+        t("Opponent entries into the box: {value}", value=int(zone.value)),
+        t("League average: {value}", value=number(zone.league_average)),
+        t("League rank: {rank}", rank=int(zone.league_rank)),
+    ])
+
+
 def entry_zone_map(zones, direction, height=385):
-    labels = [zone_text(int(zone.value), f"liga {number(zone.league_average, 0)}") for zone in zones.itertuples()]
-    hovers = [
-        f"Wejścia rywali w pole karne: {int(zone.value)}<br>Średnia ligi: {number(zone.league_average)}"
-        f"<br>Miejsce w lidze: {int(zone.league_rank)}"
-        for zone in zones.itertuples()
-    ]
+    labels = [entry_zone_label(zone) for zone in zones.itertuples()]
+    hovers = [entry_zone_hover(zone) for zone in zones.itertuples()]
     return draw_zones(zones, labels, hovers, GREEN, direction, height)

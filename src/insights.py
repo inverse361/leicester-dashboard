@@ -1,86 +1,93 @@
 from src.config import SHOT_WINDOW
+from src.language import t
 from src.text import compared_to, number, percent, plural
 
-SHOTS = ("strzał", "strzały", "strzałów")
+UNUSUAL = {
+    "ppda": (
+        "Pressing was looser than usual",
+        "Pressing was tighter than usual",
+        "PPDA {value}, average over 38 matches {average}. A lower number means more intense pressing.",
+    ),
+    "counter_shots": (
+        "More shots from counter-attacks than usual",
+        "Fewer shots from counter-attacks than usual",
+        "From counter-attacks: {value}, match average {average}.",
+    ),
+    "dangerous_recoveries": (
+        "More dangerous attacks after recoveries than usual",
+        "Fewer dangerous attacks after recoveries than usual",
+        "A shot or an entry into the box within {window} s of a recovery: {value}, match average {average}.",
+    ),
+    "rival_shots": (
+        "The opponent shot more often than usual",
+        "The opponent shot less often than usual",
+        "Opponent shots: {value}, match average {average}.",
+    ),
+}
 
 
 def result_text(goals_for, goals_against):
     if goals_for > goals_against:
-        return "wygrało"
+        return t("won")
     if goals_for < goals_against:
-        return "przegrało"
-    return "zremisowało"
+        return t("lost")
+    return t("drew")
 
 
 def xg_conclusion(leicester, rival):
     difference = leicester.xg - rival.xg
     if abs(difference) < 0.3:
-        headline = "Sytuacje bramkowe były wyrównane"
+        headline = t("The chances were even")
     elif difference > 0:
-        headline = "Leicester miało lepsze sytuacje"
+        headline = t("Leicester had the better chances")
     else:
-        headline = f"Lepsze sytuacje miał rywal ({rival.team})"
-    evidence = (
-        f"xG {number(leicester.xg, 2)} do {number(rival.xg, 2)}, strzały {leicester.shots}:{rival.shots}. "
-        f"Leicester {result_text(leicester.goals_for, leicester.goals_against)} "
-        f"{leicester.goals_for}:{leicester.goals_against}."
+        headline = t("The opponent had the better chances ({team})", team=rival.team)
+    evidence = t(
+        "xG {own_xg} to {rival_xg}, shots {own_shots}:{rival_shots}. Leicester {result} {goals_for}:{goals_against}.",
+        own_xg=number(leicester.xg, 2),
+        rival_xg=number(rival.xg, 2),
+        own_shots=leicester.shots,
+        rival_shots=rival.shots,
+        result=result_text(leicester.goals_for, leicester.goals_against),
+        goals_for=leicester.goals_for,
+        goals_against=leicester.goals_against,
     )
     return headline, evidence
 
 
 def recovery_conclusion(leicester, season_share):
     share = 100 * leicester.recoveries_to_shot / leicester.recoveries
-    headline = f"Po odbiorach: {plural(leicester.recoveries_to_shot, *SHOTS)} w {SHOT_WINDOW} sekund"
-    evidence = (
-        f"To {percent(share)} z {leicester.recoveries} odbiorów, "
-        f"{compared_to(share, season_share)} średnio w sezonie Leicester ({percent(season_share)}). "
-        f"Łącznie warte {number(leicester.recovery_xg, 2)} xG."
+    headline = t(
+        "After recoveries: {shots} within {window} seconds",
+        shots=plural(leicester.recoveries_to_shot, "shot|shots"),
+        window=SHOT_WINDOW,
+    )
+    evidence = t(
+        "That is {share} of {recoveries} recoveries, {comparison} Leicester's season average ({average}). "
+        "Worth {xg} xG in total.",
+        share=percent(share),
+        recoveries=leicester.recoveries,
+        comparison=compared_to(share, season_share),
+        average=percent(season_share),
+        xg=number(leicester.recovery_xg, 2),
     )
     return headline, evidence
 
 
-def unusual_candidates():
-    return {
-        "ppda": (
-            "Pressing był {direction} niż zwykle",
-            ("luźniejszy", "ostrzejszy"),
-            "PPDA {value}, średnia z 38 meczów {average}. Niższa liczba to ostrzejszy pressing.",
-        ),
-        "counter_shots": (
-            "Strzałów po kontrach było {direction} niż zwykle",
-            ("więcej", "mniej"),
-            "Po kontrach: {value}, średnio na mecz {average}.",
-        ),
-        "dangerous_recoveries": (
-            "Groźnych akcji po odbiorze było {direction} niż zwykle",
-            ("więcej", "mniej"),
-            f"Strzał albo wejście w pole karne w {SHOT_WINDOW} s po odbiorze: {{value}}, średnio na mecz {{average}}.",
-        ),
-        "rival_shots": (
-            "Rywal strzelał {direction} niż zwykle",
-            ("częściej", "rzadziej"),
-            "Strzały rywala: {value}, średnio na mecz {average}.",
-        ),
-    }
-
-
 def most_unusual_conclusion(leicester, season):
-    candidates = unusual_candidates()
     distance = {
-        column: (getattr(leicester, column) - season[column].mean()) / season[column].std()
-        for column in candidates
+        column: (getattr(leicester, column) - season[column].mean()) / season[column].std() for column in UNUSUAL
     }
     column = max(distance, key=lambda name: abs(distance[name]))
-    headline, directions, evidence = candidates[column]
-    value, average = getattr(leicester, column), season[column].mean()
-    return (
-        headline.format(direction=directions[0] if distance[column] > 0 else directions[1]),
-        evidence.format(
-            value=number(value, 1 if column == "ppda" else 0),
-            average=number(average),
-        )
-        + " Z czterech sprawdzonych miar ta najbardziej odbiegała od średniej.",
+    higher, lower, evidence = UNUSUAL[column]
+    details = t(
+        evidence,
+        value=number(getattr(leicester, column), 1 if column == "ppda" else 0),
+        average=number(season[column].mean()),
+        window=SHOT_WINDOW,
     )
+    summary = t("Of the four measures checked, this one was furthest from the average.")
+    return t(higher if distance[column] > 0 else lower), f"{details} {summary}"
 
 
 def match_conclusions(leicester, rival, season):

@@ -1,3 +1,4 @@
+from src.language import t
 from src.text import place
 
 
@@ -26,12 +27,12 @@ def league_strip(teams, lower_is_better):
     spots = [strip_position(value, values, lower_is_better) for value in values]
     others = [strip_mark(spot, title) for spot, (title, _, ours) in zip(spots, teams) if not ours]
     own = [strip_mark(spot, title, "own") for spot, (title, _, ours) in zip(spots, teams) if ours]
-    average = strip_mark(sum(spots) / len(spots), "średnia ligi", "average")
+    average = strip_mark(sum(spots) / len(spots), t("league average"), "average")
     return f"<div class='strip'>{''.join(others)}{average}{''.join(own)}</div>"
 
 
 def league_detail(average_text, rank):
-    return f"średnia ligi {average_text} · {place(rank)}"
+    return t("league average {average} · {place}", average=average_text, place=place(rank))
 
 
 def fact(headline, evidence):

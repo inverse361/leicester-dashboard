@@ -3,7 +3,8 @@ import plotly.graph_objects as go
 
 from src.ball import add_goals
 from src.config import AVERAGE, BACKGROUND, BLUE, FONT, GREEN, GRID, LEICESTER_ID, LINE, MUTED, PANEL, TEXT
-from src.text import number
+from src.language import separators, t
+from src.text import number, rank_text, scorer
 
 AVERAGE_ID = 0
 LABEL_GAP = 12
@@ -22,7 +23,7 @@ def base_chart(height=360, legend=True):
         paper_bgcolor=PANEL,
         plot_bgcolor=PANEL,
         font=dict(color=TEXT, size=14, family=FONT),
-        separators=", ",
+        separators=separators(),
         showlegend=legend,
         legend=dict(orientation="h", x=0, y=1.02, yanchor="bottom"),
         hoverlabel=dict(bgcolor=BACKGROUND, font=dict(color=TEXT)),
@@ -45,7 +46,7 @@ def add_xg_line(figure, shots, name, color, last_minute):
     figure.add_trace(
         go.Scatter(
             x=minutes, y=values, mode="lines", name=name, line=dict(color=color, width=2, shape="hv"),
-            hovertemplate=f"{name}<br>%{{x:.0f}}. min<br>xG %{{y:.2f}}<extra></extra>",
+            hovertemplate=f"{name}<br>{t('minute {minute}', minute='%{x:.0f}')}<br>xG %{{y:.2f}}<extra></extra>",
         )
     )
 
@@ -53,9 +54,12 @@ def add_xg_line(figure, shots, name, color, last_minute):
 def add_race_goals(figure, shots, name, color, highest):
     goals = shots[shots["is_goal"]]
     minutes = match_clock(goals)
-    hovers = [f"Gol: {player}<br>{minute:.0f}. min" for player, minute in zip(goals["player_name"], minutes)]
+    hovers = [
+        f"{t('Goal: {player}', player=scorer(player))}<br>{t('minute {minute}', minute=f'{minute:.0f}')}"
+        for player, minute in zip(goals["player_name"], minutes)
+    ]
     add_goals(
-        figure, minutes, goals["xg_so_far"], hovers, f"{name}: gol", color,
+        figure, minutes, goals["xg_so_far"], hovers, t("{team}: goal", team=name), color,
         [RACE_BALL_MINUTES] * len(goals), [RACE_BALL_SHARE * highest] * len(goals),
     )
 
@@ -69,15 +73,15 @@ def xg_race(leicester_shots, rival_shots, rival_name, height=340):
     add_race_goals(figure, leicester_shots, "Leicester", BLUE, highest)
     add_race_goals(figure, rival_shots, rival_name, GREEN, highest)
     figure.update_xaxes(
-        title="minuta", tickvals=[0, 15, 30, 45, 60, 75, 90], showgrid=False, zeroline=False,
+        title=t("minute"), tickvals=[0, 15, 30, 45, 60, 75, 90], showgrid=False, zeroline=False,
         range=[-RACE_BALL_MINUTES / 2, last_minute + RACE_BALL_MINUTES / 2],
     )
-    figure.update_yaxes(title="suma xG", range=[-0.05 * highest, 1.08 * highest])
+    figure.update_yaxes(title=t("total xG"), range=[-0.05 * highest, 1.08 * highest])
     return figure
 
 
 def with_average_row(frame):
-    average = pd.DataFrame([{"team": "średnia ligi", "team_id": AVERAGE_ID, "value": frame["value"].mean()}])
+    average = pd.DataFrame([{"team": t("league average"), "team_id": AVERAGE_ID, "value": frame["value"].mean()}])
     return pd.concat([frame[["team", "team_id", "value"]], average]).sort_values("value")
 
 
@@ -122,10 +126,13 @@ def league_bars(frame, suffix="%", height=600):
 
 def window_bars(rows, height=300):
     figure = base_chart(height)
-    names = [f"<b>{row.window_seconds} sekund</b><br>{int(row.league_rank)}. miejsce" for row in rows]
+    names = [
+        t("<b>{seconds} seconds</b><br>ranked {rank}", seconds=row.window_seconds, rank=rank_text(row.league_rank))
+        for row in rows
+    ]
     leicester = [row.value for row in rows]
     average = [row.league_average for row in rows]
-    for series, values, color in (("Leicester", leicester, BLUE), ("średnia ligi", average, AVERAGE)):
+    for series, values, color in (("Leicester", leicester, BLUE), (t("league average"), average, AVERAGE)):
         add_rounded_bars(
             figure, values, names, [number(value) + "%" for value in values], color,
             f"{series}:%{{text}}<extra></extra>", series=series,
@@ -163,13 +170,14 @@ def percentile_bars(measures, height=360):
     add_rounded_bars(
         figure, ordered["percentile"], ordered["label"],
         [number(value, 0) for value in ordered["percentile"]], BLUE,
-        "%{y}<br>%{customdata} na 90 minut<br>percentyl %{text}<extra></extra>",
+        f"%{{y}}<br>{t('{value} per 90 minutes', value='%{customdata}')}"
+        f"<br>{t('percentile {value}', value='%{text}')}<extra></extra>",
         [number(value, 2) for value in ordered["value"]],
     )
     figure.add_vline(x=50, line=dict(color=MUTED, width=1.5, dash="dash"))
     figure.add_annotation(
         x=50, y=1.0, yref="paper", yanchor="bottom", showarrow=False,
-        text="środek stawki", font=dict(color=MUTED, size=12),
+        text=t("middle of the group"), font=dict(color=MUTED, size=12),
     )
     figure.update_layout(margin=dict(l=8, r=32, t=28, b=8))
     figure.update_xaxes(visible=True, range=[0, 108], tickvals=[0, 25, 50, 75, 100])
@@ -179,11 +187,11 @@ def percentile_bars(measures, height=360):
 def season_bars(matches, height=430):
     figure = base_chart(height)
     hover = [
-        f"{row.opponent} ({'dom' if row.venue == 'home' else 'wyjazd'}) {row.goals_for}:{row.goals_against}"
+        f"{row.opponent} ({t(row.venue)}) {row.goals_for}:{row.goals_against}"
         f"<br>xG {number(row.xg, 2)} : {number(row.rival_xg, 2)}"
         for row in matches.itertuples()
     ]
-    for column, sign, name, color in (("xg", 1, "xG Leicester", BLUE), ("rival_xg", -1, "xG rywala", GREEN)):
+    for column, sign, name, color in (("xg", 1, t("Leicester xG"), BLUE), ("rival_xg", -1, t("Opponent's xG"), GREEN)):
         figure.add_trace(
             go.Bar(
                 x=matches["match_number"], y=sign * matches[column], name=name, marker=dict(color=color),
@@ -199,7 +207,7 @@ def season_bars(matches, height=430):
         )
     ticks = [value for value in (-4, -3, -2, -1, 0, 1, 2, 3, 4, 5) if -limit <= value <= limit]
     figure.update_yaxes(range=[-limit - 0.5, limit], tickvals=ticks, ticktext=[str(abs(tick)) for tick in ticks])
-    figure.update_xaxes(showgrid=False, title="kolejny mecz", dtick=1 if len(matches) < 20 else 2)
+    figure.update_xaxes(showgrid=False, title=t("match number"), dtick=1 if len(matches) < 20 else 2)
     return figure
 
 
@@ -208,7 +216,8 @@ def chain_bars(chains, height=360):
     figure = base_chart(height, legend=False)
     add_rounded_bars(
         figure, ordered["times"], ordered["chain"], ordered["times"], BLUE,
-        "%{y}<br>razy: %{text}<br>gole: %{customdata[0]:.0f}<br>xG: %{customdata[1]}<extra></extra>",
+        f"%{{y}}<br>{t('times: {value}', value='%{text}')}<br>{t('goals: {value}', value='%{customdata[0]:.0f}')}"
+        "<br>xG: %{customdata[1]}<extra></extra>",
         ordered[["goals", "xg"]].assign(xg=[number(value, 2) for value in ordered["xg"]]),
     )
     return figure

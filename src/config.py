@@ -48,15 +48,15 @@ BLUE = "#00d3fb"
 GREEN = "#83fd80"
 FONT = "Afacad, sans-serif"
 
-SCOPE_NAMES = {"all": "Wszystkie", "home": "Dom", "away": "Wyjazd"}
+SCOPE_NAMES = {"all": "All", "home": "Home", "away": "Away"}
 KEY_PLAYERS = ["Jamie Vardy", "Riyad Mahrez", "N'Golo Kanté", "Danny Drinkwater", "Wes Morgan"]
 
 WIDE_CHARTS = {
     "league": 420, "profile": 460, "conceded": 560, "matches": 900, "zones": 440, "loss_zones": 440, "entry_zones": 440,
 }
-SITE_TITLE = "Leicester 2015/16 · Hub drużyny"
-NO_COMPARISON = "bez porównania"
+SITE_TITLE = "Leicester 2015/16 · Team hub"
+NO_COMPARISON = "no comparison"
 SOURCE_NOTE = (
-    "Źródło danych: StatsBomb Open Data, Premier League 2015/16. "
-    "Analiza i wnioski są własne i nie są stanowiskiem StatsBomb. Projekt niekomercyjny."
+    "Data source: StatsBomb Open Data, Premier League 2015/16. "
+    "The analysis and findings are my own, not the views of StatsBomb. Non-commercial project."
 )
