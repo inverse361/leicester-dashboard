@@ -81,3 +81,8 @@ def test_interception_by_simpson_checked_by_hand(connection):
         """
     ).fetchone()
     assert row == ("interception", 14.2, True)
+
+
+def test_minutes_do_not_depend_on_summing_order(connection):
+    minutes = run_measure(connection, "player_measures")["minutes"]
+    assert (minutes == minutes.round(6)).all()

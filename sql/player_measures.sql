@@ -4,7 +4,7 @@ WITH group_minutes AS (
     GROUP BY player_id, team_id, position_group
 ),
 player_totals AS (
-    SELECT player_id, team_id, SUM(minutes) AS minutes, ARG_MAX(position_group, minutes) AS position_group
+    SELECT player_id, team_id, ROUND(SUM(minutes), 6) AS minutes, ARG_MAX(position_group, minutes) AS position_group
     FROM group_minutes
     GROUP BY player_id, team_id
 ),
