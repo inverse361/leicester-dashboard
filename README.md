@@ -16,8 +16,6 @@ the 20 teams. The interface is available in English and Polish.
 - They had 2.5 counter-attacks per match (average 1.8, the most in the league), while their pressing was among
   the less intense (PPDA 13.4, 15th).
 - Opponents completed 165 accurate crosses against Leicester, the most in the league.
-- They made only 42.6% of the passes in their matches (18th), but no team played forward more: 0.50 of the distance
-  covered by their passes and carries went towards the opponent's goal (average 0.45).
 - Vardy added more danger with passes and carries (xT) than any of the 36 forwards compared. Kanté was only 27th of
   69 central midfielders: he stood out by winning the ball, not by moving it forward.
 

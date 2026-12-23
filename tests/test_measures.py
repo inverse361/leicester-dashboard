@@ -10,12 +10,6 @@ RANKED_MEASURES = [
     "ppda",
     "goals_after_recovery",
     "opponent_shot_after_loss",
-    "pass_share",
-    "pass_accuracy",
-    "long_passes",
-    "forward_play",
-    "shot_quality",
-    "recoveries_per_match",
 ]
 CHECKED_SEQUENCES = [(136, 11.9), (261, 8.9)]
 

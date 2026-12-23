@@ -51,17 +51,6 @@ def card_grid(cards):
     return f"<div class='players'>{''.join(cards)}</div>"
 
 
-def profile_row(label, value, detail, explanation, strip):
-    return (
-        f"<div class='row profile'><div><b>{label}</b><div class='quiet'>{explanation}</div></div>{strip}"
-        f"<div><strong>{value}</strong><div class='quiet'>{detail}</div></div></div>"
-    )
-
-
-def profile_rows(rows):
-    return "".join(profile_row(*row) for row in rows)
-
-
 def conclusion_rows(items):
     return "".join(
         f"<div class='row'><b>{headline}</b><div class='quiet'>{evidence}</div></div>" for headline, evidence in items

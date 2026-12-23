@@ -2,8 +2,8 @@ import pandas as pd
 
 from src.blocks import buttons, chart, columns, heading, html, note, table, title
 from src.charts import league_bars, window_bars
-from src.components import conclusion_rows, league_detail, league_strip, number_row, profile_rows
-from src.config import LEICESTER_ID, LONG_PASS_LENGTH, MIN_ZONE_RECOVERIES, PITCH_LENGTH, SHOT_WINDOW, SHOT_WINDOWS
+from src.components import conclusion_rows, league_detail, league_strip, number_row
+from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WINDOWS
 from src.language import t, translated
 from src.measures import leicester_row, leicester_rows, load, shot_row
 from src.pitch import danger_zone_map, route_map
@@ -260,68 +260,11 @@ def season_conclusions():
     ]
 
 
-def ratio(value):
-    return number(value, 2)
-
-
-def small_ratio(value):
-    return number(value, 3)
-
-
-def profile_measures():
-    return [
-        ("pass_share", percent, t("Share of passes"), t("Team passes out of all passes in the match, average of all matches.")),
-        ("pass_accuracy", percent, t("Pass accuracy"), t("Share of passes that reached a teammate.")),
-        (
-            "long_passes", percent, t("Long passes"),
-            t("Share of passes of at least {length} units, on a pitch {pitch} units long.",
-              length=LONG_PASS_LENGTH, pitch=PITCH_LENGTH),
-        ),
-        (
-            "forward_play", ratio, t("Forward play"),
-            t("Part of the distance covered by accurate passes and carries that went towards the opponent's goal."),
-        ),
-        ("shot_quality", small_ratio, t("Shot quality"), t("Mean xG of an open-play shot.")),
-        ("recoveries_per_match", number, t("Recoveries per match"), t("How many times the team won the ball.")),
-    ]
-
-
-def profile_summary():
-    values = {name: text(leicester_row(name).value) for name, text, _, _ in profile_measures()}
-    return t(
-        "Leicester made only {pass_share} of the passes in their matches and completed {pass_accuracy} of them, but "
-        "{long_passes} were long, no team played forward more ({forward_play}) and none won the ball more often "
-        "({recoveries_per_match} times per match).",
-        **{name: value for name, value in values.items() if name != "shot_quality"},
-    )
-
-
-def closest_in_shot_quality():
-    teams = season_values("shot_quality")
-    return teams[teams["team_id"] != LEICESTER_ID].nlargest(1, "value").iloc[0]
-
-
-def style_profile():
-    rows = [
-        measure_tile(label, leicester_row(name), text, explanation, season_values(name), False)
-        for name, text, label, explanation in profile_measures()
-    ]
-    closest = closest_in_shot_quality()
-    how_to_read = t(
-        "These are features of style, not grades: further right means more, not better. "
-        "In shot quality {team} are practically level with Leicester ({value}), so first place there is not a clear lead.",
-        team=closest.team,
-        value=small_ratio(closest.value),
-    )
-    return [heading(t("Style profile")), note(profile_summary()), html(profile_rows(rows)), note(how_to_read)]
-
-
 def screen():
     return [
         title(t("What set Leicester apart in 2015/16?")),
         *measure_tiles(),
         *season_conclusions(),
-        *style_profile(),
         buttons(t("Show attacks"), translated(ROUTE_FILTERS), "goals", lambda choice: [routes_chart(choice)]),
         columns([zones_chart(), windows_chart()], [league_chart()]),
         venues_table(),
