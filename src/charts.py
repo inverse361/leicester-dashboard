@@ -4,6 +4,12 @@ import plotly.graph_objects as go
 from src.config import BACKGROUND, BLUE, LEICESTER_ID, LINE, MUTED, ORANGE, PANEL, TEXT
 from src.text import number
 
+AVERAGE_ID = 0
+LABEL_GAP = 12
+TEXT_GAP = "\u00a0"
+BAR_START = 1e-6
+BAR_HEADROOM = 1.25
+
 
 def base_chart(height=360, legend=True):
     figure = go.Figure()
@@ -60,26 +66,46 @@ def xg_race(leicester_shots, rival_shots, rival_name, height=340):
 
 
 def with_average_row(frame):
-    average = pd.DataFrame([{"team": "średnia ligi", "team_id": 0, "value": frame["value"].mean()}])
+    average = pd.DataFrame([{"team": "średnia ligi", "team_id": AVERAGE_ID, "value": frame["value"].mean()}])
     return pd.concat([frame[["team", "team_id", "value"]], average]).sort_values("value")
 
 
-def league_bars(frame, suffix="%", height=560):
-    ordered = with_average_row(frame)
-    colors = {LEICESTER_ID: BLUE, 0: MUTED}
-    figure = base_chart(height, legend=False)
+def add_rounded_bars(figure, values, names, text, colors, hovertemplate, customdata=None):
     figure.add_trace(
         go.Bar(
-            x=ordered["value"], y=ordered["team"], orientation="h",
-            marker=dict(color=[colors.get(team_id, LINE) for team_id in ordered["team_id"]]),
-            text=[number(value) + suffix for value in ordered["value"]],
-            textposition="outside", cliponaxis=False,
-            hovertemplate="%{y}: %{text}<extra></extra>",
+            x=values, y=names, base=[BAR_START] * len(names), orientation="h", marker=dict(color=colors),
+            text=[f"{TEXT_GAP}{value}" for value in text], textposition="outside", cliponaxis=False,
+            customdata=customdata, hovertemplate=hovertemplate,
         )
     )
-    figure.update_layout(margin=dict(l=8, r=40, t=8, b=8))
-    figure.update_xaxes(visible=False)
-    figure.update_yaxes(showgrid=False)
+    figure.update_xaxes(visible=False, range=[0, BAR_HEADROOM * max(values)])
+    figure.update_yaxes(showgrid=False, ticklabelstandoff=LABEL_GAP)
+
+
+def highlight(text, team_id):
+    if team_id == LEICESTER_ID:
+        return f"<b>{text}</b>"
+    if team_id == AVERAGE_ID:
+        return f"<i>{text}</i>"
+    return text
+
+
+def league_bars(frame, suffix="%", height=600):
+    ordered = with_average_row(frame)
+    colors = {LEICESTER_ID: BLUE, AVERAGE_ID: MUTED}
+    values = [number(value) + suffix for value in ordered["value"]]
+    figure = base_chart(height, legend=False)
+    add_rounded_bars(
+        figure, ordered["value"], ordered["team"],
+        [highlight(value, team_id) for value, team_id in zip(values, ordered["team_id"])],
+        [colors.get(team_id, LINE) for team_id in ordered["team_id"]],
+        "%{y}: %{customdata}<extra></extra>", values,
+    )
+    figure.update_layout(margin=dict(l=8, r=8, t=8, b=8))
+    figure.update_yaxes(
+        tickvals=ordered["team"],
+        ticktext=[highlight(row.team, row.team_id) for row in ordered.itertuples()],
+    )
     return figure
 
 
@@ -107,14 +133,11 @@ def compare_bars(categories, first, second, names, colors=(BLUE, MUTED), digits=
 def percentile_bars(measures, height=360):
     ordered = measures.iloc[::-1]
     figure = base_chart(height, legend=False)
-    figure.add_trace(
-        go.Bar(
-            x=ordered["percentile"], y=ordered["label"], orientation="h", marker=dict(color=BLUE),
-            text=[number(value, 0) for value in ordered["percentile"]],
-            textposition="outside", cliponaxis=False,
-            customdata=[number(value, 2) for value in ordered["value"]],
-            hovertemplate="%{y}<br>%{customdata} na 90 minut<br>percentyl %{text}<extra></extra>",
-        )
+    add_rounded_bars(
+        figure, ordered["percentile"], ordered["label"],
+        [number(value, 0) for value in ordered["percentile"]], BLUE,
+        "%{y}<br>%{customdata} na 90 minut<br>percentyl %{text}<extra></extra>",
+        [number(value, 2) for value in ordered["value"]],
     )
     figure.add_vline(x=50, line=dict(color=MUTED, width=1.5, dash="dash"))
     figure.add_annotation(
@@ -122,8 +145,7 @@ def percentile_bars(measures, height=360):
         text="środek stawki", font=dict(color=MUTED, size=12),
     )
     figure.update_layout(margin=dict(l=8, r=32, t=28, b=8))
-    figure.update_xaxes(range=[0, 108], tickvals=[0, 25, 50, 75, 100])
-    figure.update_yaxes(showgrid=False)
+    figure.update_xaxes(visible=True, range=[0, 108], tickvals=[0, 25, 50, 75, 100])
     return figure
 
 
@@ -157,14 +179,9 @@ def season_bars(matches, height=430):
 def chain_bars(chains, height=360):
     ordered = chains.iloc[::-1]
     figure = base_chart(height, legend=False)
-    figure.add_trace(
-        go.Bar(
-            x=ordered["times"], y=ordered["chain"], orientation="h", marker=dict(color=BLUE),
-            text=ordered["times"], textposition="outside", cliponaxis=False,
-            customdata=ordered[["goals", "xg"]].assign(xg=[number(value, 2) for value in ordered["xg"]]),
-            hovertemplate="%{y}<br>razy: %{x}<br>gole: %{customdata[0]:.0f}<br>xG: %{customdata[1]}<extra></extra>",
-        )
+    add_rounded_bars(
+        figure, ordered["times"], ordered["chain"], ordered["times"], BLUE,
+        "%{y}<br>razy: %{text}<br>gole: %{customdata[0]:.0f}<br>xG: %{customdata[1]}<extra></extra>",
+        ordered[["goals", "xg"]].assign(xg=[number(value, 2) for value in ordered["xg"]]),
     )
-    figure.update_xaxes(visible=False)
-    figure.update_yaxes(showgrid=False)
     return figure
