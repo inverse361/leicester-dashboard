@@ -1,5 +1,10 @@
 WITH match_xg AS (
-    SELECT match_id, team_id, SUM(xg) AS xg, COUNT(*) FILTER (WHERE NOT is_own_goal) AS shots
+    SELECT
+        match_id,
+        team_id,
+        SUM(xg) AS xg,
+        SUM(xg) FILTER (WHERE NOT is_penalty) AS xg_without_penalties,
+        COUNT(*) FILTER (WHERE NOT is_own_goal) AS shots
     FROM shots
     GROUP BY match_id, team_id
 ),
@@ -16,6 +21,7 @@ team_values AS (
         SUM(goals_for) AS goals_for,
         SUM(goals_against) AS goals_against,
         SUM(own.xg) AS xg_for,
+        SUM(own.xg_without_penalties) AS xg_without_penalties,
         SUM(rival.xg) AS xg_against,
         SUM(own.shots) AS shots_for,
         SUM(rival.shots) AS shots_against
@@ -33,6 +39,7 @@ SELECT
     RANK() OVER (same_scope ORDER BY goals_for DESC) AS goals_for_rank,
     RANK() OVER (same_scope ORDER BY goals_against) AS goals_against_rank,
     RANK() OVER (same_scope ORDER BY xg_for DESC) AS xg_for_rank,
+    RANK() OVER (same_scope ORDER BY xg_without_penalties DESC) AS xg_without_penalties_rank,
     RANK() OVER (same_scope ORDER BY xg_against) AS xg_against_rank,
     AVG(points) OVER same_scope AS points_average
 FROM team_values

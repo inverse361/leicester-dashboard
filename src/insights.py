@@ -1,6 +1,6 @@
 from src.config import SHOT_WINDOW
 from src.language import t
-from src.text import compared_to, number, percent, plural
+from src.text import compared_to, number, percent
 
 UNUSUAL = {
     "ppda": (
@@ -58,9 +58,9 @@ def xg_conclusion(leicester, rival):
 def recovery_conclusion(leicester, season_share):
     share = 100 * leicester.recoveries_to_shot / leicester.recoveries
     headline = t(
-        "After recoveries: {shots} within {window} seconds",
-        shots=plural(leicester.recoveries_to_shot, "shot|shots"),
+        "Recoveries ending in a shot within {window} seconds: {count}",
         window=SHOT_WINDOW,
+        count=leicester.recoveries_to_shot,
     )
     evidence = t(
         "That is {share} of {recoveries} recoveries, {comparison} Leicester's season average ({average}). "

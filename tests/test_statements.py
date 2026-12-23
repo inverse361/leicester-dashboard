@@ -40,8 +40,7 @@ def test_counters_and_pressing_statement(connection):
 def test_weakness_statements(connection):
     crosses = leicester(connection, "conceded_profile", measure="Accurate crosses by opponents")
     headers = leicester(connection, "conceded_profile", measure="Opponent xG from headers")
-    corners = leicester(connection, "conceded_profile", scope="home", measure="Opponent xG from corners")
-    assert max(crosses["league_rank"], headers["league_rank"], corners["league_rank"]) <= 3
+    assert max(crosses["league_rank"], headers["league_rank"]) <= 3
     assert leicester(connection, "ppda", scope="home")["league_rank"] >= 15
 
 

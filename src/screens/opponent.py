@@ -13,8 +13,8 @@ def third_row(side, third):
     return rows[(rows["side"] == side) & (rows["third"] == third)].iloc[0]
 
 
-def conceded_row(measure, scope="all"):
-    rows = leicester_rows("conceded_profile", scope)
+def conceded_row(measure):
+    rows = leicester_rows("conceded_profile")
     return rows[rows["measure"] == measure].iloc[0]
 
 
@@ -69,7 +69,6 @@ def threats():
 def weaknesses():
     crosses = conceded_row("Accurate crosses by opponents")
     headers = conceded_row("Opponent xG from headers")
-    corners = conceded_row("Opponent xG from corners", "home")
     ppda = leicester_row("ppda", "home")
     return [
         (
@@ -84,13 +83,6 @@ def weaknesses():
             against_league(
                 t("Opponent xG from headers."),
                 number(headers.value), number(headers.league_average), place_from_top(headers.league_rank),
-            ),
-        ),
-        (
-            t("Corners at Leicester's stadium"),
-            against_league(
-                t("Opponent xG from corners."),
-                number(corners.value), number(corners.league_average), place_from_top(corners.league_rank), True,
             ),
         ),
         (

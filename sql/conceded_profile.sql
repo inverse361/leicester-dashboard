@@ -12,8 +12,7 @@ wide AS (
         scope,
         team_id,
         COUNT(*) FILTER (WHERE is_cross AND outcome IS NULL) AS completed_crosses,
-        SUM(xg) FILTER (WHERE body_part = 'Head') AS headed_xg,
-        SUM(xg) FILTER (WHERE play_pattern = 'From Corner') AS corner_xg
+        SUM(xg) FILTER (WHERE body_part = 'Head') AS headed_xg
     FROM opponent_events
     GROUP BY scope, team_id
 ),
@@ -21,8 +20,6 @@ long AS (
     SELECT scope, team_id, 'Accurate crosses by opponents' AS measure, completed_crosses::DOUBLE AS value FROM wide
     UNION ALL
     SELECT scope, team_id, 'Opponent xG from headers', headed_xg FROM wide
-    UNION ALL
-    SELECT scope, team_id, 'Opponent xG from corners', corner_xg FROM wide
 )
 SELECT
     *,
