@@ -4,7 +4,7 @@ import pandas as pd
 from src import config
 
 PARQUET_TABLES = ["matches", "players", "stints", "events"]
-BASE_TABLES = ["team_matches", "match_scopes", "ball_spells", "recoveries", "player_minutes"]
+BASE_TABLES = ["team_matches", "match_scopes", "ball_spells", "recoveries", "shots", "player_minutes"]
 
 
 def read_sql(name):

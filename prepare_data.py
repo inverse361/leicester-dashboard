@@ -76,10 +76,7 @@ def flatten_event(event, match_id):
         "recovery_failure": bool(details.get("recovery_failure", False)),
         "is_offensive": bool(details.get("offensive", False)),
         "is_cross": bool(details.get("cross", False)),
-        "is_through_ball": bool(details.get("through_ball", False)),
-        "is_shot_assist": bool(details.get("shot_assist", False)),
-        "is_goal_assist": bool(details.get("goal_assist", False)),
-        "under_pressure": bool(event.get("under_pressure", False)),
+        "assisted_shot_id": details.get("assisted_shot_id"),
     }
 
 

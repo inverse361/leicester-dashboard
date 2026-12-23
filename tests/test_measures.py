@@ -1,0 +1,73 @@
+import pytest
+
+from src.config import LEICESTER_ID, MIN_MINUTES
+from src.database import run_measure
+
+RANKED_MEASURES = [
+    "time_to_shot",
+    "danger_after_recovery",
+    "counter_attacks",
+    "ppda",
+    "opponent_shot_after_loss",
+]
+CHECKED_SEQUENCES = [(136, 11.9), (261, 8.9)]
+
+
+@pytest.mark.parametrize("name", RANKED_MEASURES)
+def test_measure_has_twenty_ranked_teams_in_each_scope(connection, name):
+    frame = run_measure(connection, name)
+    for _, group in frame.groupby("scope"):
+        assert len(group) == 20
+        assert group["league_rank"].between(1, 20).all()
+        assert group["value"].mean() == pytest.approx(group["league_average"].iloc[0])
+
+
+def test_recoveries_home_and_away_sum_to_all(connection):
+    frame = run_measure(connection, "danger_after_recovery")
+    totals = frame[frame["team_id"] == LEICESTER_ID].set_index("scope")["recoveries"]
+    assert totals["home"] + totals["away"] == totals["all"]
+
+
+def test_goal_sources_sum_to_season_goals(connection):
+    frame = run_measure(connection, "goal_sources")
+    leicester = frame[(frame["team_id"] == LEICESTER_ID) & (frame["scope"] == "all")]
+    goals = leicester.groupby("side")["goals"].sum()
+    assert goals["strzelone"] == 68
+    assert goals["stracone"] == 36
+
+
+def test_match_summary_adds_up_to_season(connection):
+    matches = run_measure(connection, "match_summary")
+    season = run_measure(connection, "season_summary")
+    match_xg = matches.loc[matches["team_id"] == LEICESTER_ID, "xg"].sum()
+    is_leicester_season = (season["team_id"] == LEICESTER_ID) & (season["scope"] == "all")
+    assert match_xg == pytest.approx(season.loc[is_leicester_season, "xg_for"].iloc[0])
+
+
+def test_percentiles_only_for_players_with_enough_minutes(connection):
+    frame = run_measure(connection, "player_measures")
+    with_percentile = frame[frame["percentile"].notna()]
+    assert with_percentile["minutes"].min() >= MIN_MINUTES
+    assert with_percentile["percentile"].between(0, 100).all()
+    assert frame.loc[frame["minutes"] < MIN_MINUTES, "percentile"].isna().all()
+
+
+@pytest.mark.parametrize("spell_id, seconds", CHECKED_SEQUENCES)
+def test_sequences_checked_by_hand(connection, spell_id, seconds):
+    row = connection.execute(
+        "SELECT seconds_to_shot, shot_in_window FROM recoveries WHERE match_id = 3754290 AND spell_id = ?",
+        [spell_id],
+    ).fetchone()
+    assert round(row[0], 1) == seconds
+    assert row[1]
+
+
+def test_interception_by_simpson_checked_by_hand(connection):
+    row = connection.execute(
+        """
+        SELECT recovery_kind, ROUND(seconds_to_shot, 1), shot_in_window
+        FROM recoveries
+        WHERE match_id = 3754290 AND event_index = 2987
+        """
+    ).fetchone()
+    assert row == ("przechwyt", 14.2, True)
