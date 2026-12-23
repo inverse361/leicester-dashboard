@@ -11,7 +11,7 @@ w pierwszych sekundach po odbiorze piłki. Każda miara drużynowa ma obok śred
 ## Co wyszło z danych
 
 - 7,7% odbiorów Leicester kończyło się strzałem w 15 sekund (średnia ligi 6,2%, 2. miejsce).
-- W ten sposób padło 30 z 68 goli, najwięcej w lidze.
+- W 15 sekund po odbiorze padło 30 z 68 goli Leicester w sezonie, najwięcej w lidze.
 - Kontrataków było 2,5 na mecz (średnia 1,8, najwięcej w lidze), a pressing należał do łagodniejszych
   (PPDA 13,4, 15. miejsce).
 - Rywale mieli przeciwko Leicester 165 celnych dośrodkowań, najwięcej w lidze.

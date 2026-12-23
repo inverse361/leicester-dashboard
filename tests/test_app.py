@@ -15,6 +15,18 @@ def test_page_opens_without_errors(name):
     assert not open_page(name).exception
 
 
+def test_route_title_shows_share_of_all_goals():
+    page = open_page("styl_gry")
+    expected = {
+        "Gole": "30 z 68 goli",
+        "30 najlepszych okazji": "30 akcji, w tym 13 z 68 goli",
+        "Wszystkie": "256 akcji, w tym 30 z 68 goli",
+    }
+    for label, text in expected.items():
+        page.segmented_control[0].set_value(label).run()
+        assert f"#### Od odbioru do strzału w 15 sekund: {text}" in [item.value for item in page.markdown]
+
+
 def test_every_match_opens(connection):
     query = f"SELECT match_id FROM team_matches WHERE team_id = {LEICESTER_ID}"
     match_ids = [row[0] for row in connection.execute(query).fetchall()]

@@ -54,12 +54,19 @@ def filter_routes(routes, choice):
     return routes
 
 
+def routes_title(routes):
+    actions = routes.drop_duplicates(["match_id", "spell_id"])
+    goals = int(actions["is_goal"].sum())
+    goals_text = f"{goals} z {int(leicester_row('goals_after_recovery').all_goals)} goli"
+    result = goals_text if goals == len(actions) else f"{len(actions)} akcji, w tym {goals_text}"
+    return f"Od odbioru do strzału w {SHOT_WINDOW} sekund: {result}"
+
+
 def show_routes():
     label = st.segmented_control("Pokaż akcje", list(ROUTE_FILTERS), default="Gole", required=True)
     routes = filter_routes(load("recovery_routes", team_id=LEICESTER_ID), ROUTE_FILTERS[label])
-    count = routes.groupby(["match_id", "spell_id"]).ngroups
     chart_block(
-        f"Od odbioru do strzału w {SHOT_WINDOW} sekund: {count} akcji",
+        routes_title(routes),
         "Szara kropka to miejsce odbioru, linia to droga piłki, znak na końcu to strzał lub gol. "
         "Najedź na kropkę, żeby zobaczyć zawodnika i mecz.",
         route_map(routes),
@@ -161,7 +168,7 @@ def show_conclusions():
                 "Odbiór częściej niż u innych zamieniał się w szybki strzał",
                 f"{int(shot.recoveries_with_shot)} z {int(shot.recoveries)} odbiorów, {percent(shot.value)} "
                 f"przy średniej {percent(shot.league_average)} ({place(shot.league_rank)}). "
-                f"Tak padło {int(goals.value)} z {int(goals.all_goals)} goli, {place_from_top(goals.league_rank)}.",
+                f"W {SHOT_WINDOW} s po odbiorze padło {int(goals.value)} z {int(goals.all_goals)} goli, {place_from_top(goals.league_rank)}.",
             ),
             (
                 "Byli groźni nawet po odbiorze pod własną bramką",

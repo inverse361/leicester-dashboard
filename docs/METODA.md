@@ -35,6 +35,9 @@ lub strzał. Jeden ciąg to najwyżej jeden odbiór.
 
 **Strzał w 15 s po odbiorze.** Odsetek odbiorów, po których w tym samym ciągu padł strzał w ciągu 15 s.
 
+**Gole w 15 s po odbiorze.** Liczba goli z takich akcji na tle wszystkich goli drużyny w sezonie, razem z karnymi,
+stałymi fragmentami i samobójczymi rywali. Dla Leicester to 30 z 68.
+
 **Czas od odbioru do strzału.** Mediana sekund do pierwszego strzału w ciągu, bez limitu czasu.
 
 **Groźna akcja po odbiorze.** Strzał albo celne podanie lub prowadzenie z zewnątrz w pole karne, w 15 s.

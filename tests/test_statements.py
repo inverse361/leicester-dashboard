@@ -17,6 +17,11 @@ def test_recovery_statement_holds_for_every_window_and_definition(connection):
             assert row["league_rank"] <= 3
 
 
+def test_goals_after_recovery_statement(connection):
+    row = leicester(connection, "goals_after_recovery")
+    assert (row["value"], row["all_goals"], row["league_rank"]) == (30, 68, 1)
+
+
 def test_deep_recovery_statement_holds_for_every_window(connection):
     frame = run_measure(connection, "deep_danger_windows")
     rows = frame[frame["team_id"] == LEICESTER_ID]
