@@ -14,6 +14,8 @@ from src.config import (
     PITCH_WIDTH,
     SHOT_WINDOW,
     TEXT,
+    XT_COLUMNS,
+    XT_ROWS,
     ZONE_COLUMNS,
     ZONE_ROWS,
 )
@@ -22,6 +24,8 @@ from src.text import number, percent, rank_text, scorer
 
 ZONE_WIDTH = PITCH_LENGTH / ZONE_COLUMNS
 ZONE_HEIGHT = PITCH_WIDTH / ZONE_ROWS
+ZONE_SIZE = (ZONE_WIDTH, ZONE_HEIGHT)
+XT_ZONE_SIZE = (PITCH_LENGTH / XT_COLUMNS, PITCH_WIDTH / XT_ROWS)
 ROUTE_BALL = 3.2
 TWO_ROW_LEGEND = 62
 
@@ -217,10 +221,11 @@ def route_map(actions, height=620):
     return figure
 
 
-def zone_shape(zone, color, opacity):
-    x0, y0 = zone.zone_column * ZONE_WIDTH, zone.zone_row * ZONE_HEIGHT
+def zone_shape(zone, color, opacity, size=ZONE_SIZE):
+    width, height = size
+    x0, y0 = zone.zone_column * width, zone.zone_row * height
     return dict(
-        type="rect", x0=x0 + 0.3, y0=y0 + 0.3, x1=x0 + ZONE_WIDTH - 0.3, y1=y0 + ZONE_HEIGHT - 0.3,
+        type="rect", x0=x0 + 0.3, y0=y0 + 0.3, x1=x0 + width - 0.3, y1=y0 + height - 0.3,
         fillcolor=color, opacity=opacity, line=dict(width=0), layer="below",
     )
 
@@ -229,19 +234,21 @@ def zone_text(headline, *details):
     return f"<b style='font-size:16px'>{headline}</b>" + "".join(f"<br>{detail}" for detail in details)
 
 
-def zone_label(zone, text):
+def zone_label(zone, text, size=ZONE_SIZE):
+    width, height = size
     return dict(
-        x=(zone.zone_column + 0.5) * ZONE_WIDTH,
-        y=(zone.zone_row + 0.5) * ZONE_HEIGHT,
+        x=(zone.zone_column + 0.5) * width,
+        y=(zone.zone_row + 0.5) * height,
         text=text, showarrow=False, font=dict(color=TEXT, size=12, family=FONT),
     )
 
 
-def add_zone_hover(figure, zones, texts):
+def add_zone_hover(figure, zones, texts, size=ZONE_SIZE):
+    width, height = size
     figure.add_trace(
         go.Scatter(
-            x=(zones["zone_column"] + 0.5) * ZONE_WIDTH,
-            y=(zones["zone_row"] + 0.5) * ZONE_HEIGHT,
+            x=(zones["zone_column"] + 0.5) * width,
+            y=(zones["zone_row"] + 0.5) * height,
             mode="markers",
             marker=dict(size=60, opacity=0),
             text=texts,
@@ -251,14 +258,16 @@ def add_zone_hover(figure, zones, texts):
     )
 
 
-def draw_zones(zones, labels, hovers, color, direction, height):
+def draw_zones(zones, labels, hovers, color, direction, height, size=ZONE_SIZE, contrast=1):
     figure = draw_pitch(height, direction)
-    highest = zones["value"].max()
-    shapes = [zone_shape(zone, color, 0.06 + 0.36 * zone.value / highest) for zone in zones.itertuples()]
-    annotations = [zone_label(zone, label) for zone, label in zip(zones.itertuples(), labels)]
+    strengths = (zones["value"] / zones["value"].max()) ** contrast
+    shapes = [
+        zone_shape(zone, color, 0.06 + 0.36 * strength, size) for zone, strength in zip(zones.itertuples(), strengths)
+    ]
+    annotations = [zone_label(zone, label, size) for zone, label in zip(zones.itertuples(), labels)]
     figure.layout.shapes = shapes + pitch_shapes()
     figure.layout.annotations = list(figure.layout.annotations) + annotations
-    add_zone_hover(figure, zones, hovers)
+    add_zone_hover(figure, zones, hovers, size)
     return figure
 
 
@@ -308,3 +317,9 @@ def entry_zone_map(zones, direction, height=385):
     labels = [entry_zone_label(zone) for zone in zones.itertuples()]
     hovers = [entry_zone_hover(zone) for zone in zones.itertuples()]
     return draw_zones(zones, labels, hovers, GREEN, direction, height)
+
+
+def xt_zone_map(zones, height=385):
+    labels = [number(100 * value) for value in zones["value"]]
+    hovers = [t("Chance of a goal from here: {value}", value=percent(100 * value)) for value in zones["value"]]
+    return draw_zones(zones, labels, hovers, BLUE, t("Attacking direction →"), height, XT_ZONE_SIZE, contrast=0.5)

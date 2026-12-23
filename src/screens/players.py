@@ -1,10 +1,10 @@
 from src.blocks import chart, columns, heading, html, note, select, table, title
-from src.charts import chain_bars, percentile_bars
+from src.charts import chain_bars, percentile_bars, player_bars
 from src.components import card_grid, player_card
 from src.config import HIGH_PERCENTILE, KEY_PLAYERS, LEICESTER_ID, MIN_MINUTES, SHOT_WINDOW
 from src.language import t
 from src.measures import load
-from src.pitch import recovery_map
+from src.pitch import recovery_map, xt_zone_map
 from src.text import number, rank_text, surname, surname_chain
 
 DEFAULT_PLAYER = "N'Golo Kanté"
@@ -17,6 +17,7 @@ MEASURE_LABELS = {
     "box_entries": "Passes and carries into the box",
     "pressures": "Pressing the ball carrier",
     "clearances_and_blocks": "Clearances and blocks",
+    "xt": "Danger added by passes and carries (xT)",
 }
 SHORT_LABELS = {
     "recoveries": "Ball recoveries",
@@ -27,6 +28,7 @@ SHORT_LABELS = {
     "box_entries": "Balls into the box",
     "pressures": "Pressures",
     "clearances_and_blocks": "Clearances and blocks",
+    "xt": "Danger added (xT)",
 }
 PEER_NAMES = {
     "Goalkeeper": "goalkeepers",
@@ -131,6 +133,47 @@ def recoveries_chart(player):
     )
 
 
+def xt_zones_chart():
+    return chart(
+        t("How dangerous each part of the pitch is"),
+        t(
+            "The number is the chance, in percent, that a team with the ball in this zone goes on to score. "
+            "It is based on the whole league. A stronger colour means a higher chance."
+        ),
+        xt_zone_map(load("xt_zone_values")),
+        "xt_zones",
+    )
+
+
+def xt_place(player):
+    if player.position_group == "Goalkeeper":
+        return t(player.position_group)
+    return t(
+        "{rank} of {peers} {group} in the league",
+        rank=rank_text(player.league_rank),
+        peers=int(player.peers),
+        group=t(PEER_NAMES[player.position_group]),
+    )
+
+
+def xt_players_chart(players):
+    ranked = players[(players["measure"] == "xt") & players["has_enough_minutes"]].sort_values("value", ascending=False)
+    ranked = ranked.assign(detail=[xt_place(player) for player in ranked.itertuples()])
+    kante = ranked[ranked["player_name"] == DEFAULT_PLAYER].iloc[0]
+    return chart(
+        t("Who moved the ball to more dangerous places"),
+        t(
+            "xT per 90 minutes: how much the player's accurate passes and carries raised the chance of a goal. "
+            "Moving the ball backwards counts against him. Minimum {minimum} minutes. "
+            "This is not Kanté's strength: {place}.",
+            minimum=MIN_MINUTES,
+            place=kante.detail,
+        ),
+        player_bars(ranked),
+        "xt_players",
+    )
+
+
 def chains_chart(chains):
     return chart(
         t("Most common chains from recovery to shot"),
@@ -177,6 +220,8 @@ def screen():
         *key_players(players),
         heading(t("Choose a player")),
         select(t("Leicester player"), options, DEFAULT_PLAYER, lambda name: player_charts(players, name)),
+        heading(t("Danger added by passes and carries (xT)")),
+        columns([xt_zones_chart()], [xt_players_chart(players)]),
         heading(t("Attack chains")),
         chain_charts(),
     ]

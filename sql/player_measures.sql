@@ -65,6 +65,14 @@ event_counts AS (
     WHERE player_id IS NOT NULL
     GROUP BY player_id, team_id
 ),
+xt_totals AS (
+    SELECT player_id, team_id, SUM(reached.value - left_behind.value) AS xt
+    FROM xt_moves
+    JOIN xt_values AS left_behind ON left_behind.zone = xt_moves.start_zone
+    JOIN xt_values AS reached ON reached.zone = xt_moves.end_zone
+    WHERE is_completed
+    GROUP BY player_id, team_id
+),
 names AS (
     SELECT player_id, team_id, ANY_VALUE(player_name) AS player_name, ANY_VALUE(jersey_number) AS jersey_number
     FROM players
@@ -82,19 +90,21 @@ totals AS (
         COALESCE(created_xg, 0) AS created_xg,
         COALESCE(box_entries, 0) AS box_entries,
         COALESCE(pressures, 0) AS pressures,
-        COALESCE(clearances_and_blocks, 0) AS clearances_and_blocks
+        COALESCE(clearances_and_blocks, 0) AS clearances_and_blocks,
+        COALESCE(xt, 0) AS xt
     FROM player_totals
     JOIN names USING (player_id, team_id)
     LEFT JOIN recovery_counts USING (player_id, team_id)
     LEFT JOIN fast_attack_counts USING (player_id, team_id)
     LEFT JOIN created_chances USING (player_id, team_id)
     LEFT JOIN event_counts USING (player_id, team_id)
+    LEFT JOIN xt_totals USING (player_id, team_id)
     WHERE minutes > 0
 ),
 long AS (
     UNPIVOT totals
     ON recoveries, recoveries_to_shot, fast_attacks, fast_attack_xg::DOUBLE AS fast_attack_xg,
-        created_xg::DOUBLE AS created_xg, box_entries, pressures, clearances_and_blocks
+        created_xg::DOUBLE AS created_xg, box_entries, pressures, clearances_and_blocks, xt
     INTO NAME measure VALUE total
 ),
 per_90 AS (
