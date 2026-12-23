@@ -1,6 +1,7 @@
 import streamlit as st
 
 from src.config import NO_COMPARISON, ROOT, SOURCE_NOTE, WIDE_CHARTS
+from src.language import language, t
 from src.style import style_sheet
 
 CHART_CONFIG = {"displayModeBar": False}
@@ -66,7 +67,7 @@ def show_compare(block):
         block["labels"][0], keys, index=keys.index(block["default"]), format_func=options.get, filter_mode=None
     )
     other = second.selectbox(
-        block["labels"][1], [None] + keys, format_func=lambda key: options.get(key, NO_COMPARISON), filter_mode=None
+        block["labels"][1], [None] + keys, format_func=lambda key: options.get(key, t(NO_COMPARISON)), filter_mode=None
     )
     if other in (None, chosen):
         show(block["make"](chosen, "single"))
@@ -99,9 +100,17 @@ def footer():
     st.divider()
     logo, text = st.columns([1, 5], vertical_alignment="center")
     logo.image(str(ROOT / "assets" / "statsbomb_logo.png"), width=170)
-    text.caption(SOURCE_NOTE)
+    text.caption(t(SOURCE_NOTE))
 
 
-def show_screen(blocks):
-    show(blocks)
+def choose_language():
+    chosen = st.segmented_control(
+        "Language", ["pl", "en"], default="en", required=True, format_func=str.upper,
+        key="language", label_visibility="collapsed",
+    )
+    language.set(chosen)
+
+
+def show_screen(make):
+    show(make())
     footer()
