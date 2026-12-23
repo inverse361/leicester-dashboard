@@ -33,8 +33,8 @@ def test_goal_sources_sum_to_season_goals(connection):
     frame = run_measure(connection, "goal_sources")
     leicester = frame[(frame["team_id"] == LEICESTER_ID) & (frame["scope"] == "all")]
     goals = leicester.groupby("side")["goals"].sum()
-    assert goals["strzelone"] == 68
-    assert goals["stracone"] == 36
+    assert goals["scored"] == 68
+    assert goals["conceded"] == 36
 
 
 def test_match_summary_adds_up_to_season(connection):
@@ -80,4 +80,4 @@ def test_interception_by_simpson_checked_by_hand(connection):
         WHERE match_id = 3754290 AND event_index = 2987
         """
     ).fetchone()
-    assert row == ("przechwyt", 14.2, True)
+    assert row == ("interception", 14.2, True)

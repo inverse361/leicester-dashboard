@@ -12,7 +12,7 @@ def leicester(connection, name, **conditions):
 
 def test_recovery_statement_holds_for_every_window_and_definition(connection):
     for window in (10, 15, 20):
-        for definition in ("pełna", "bez pierwszego kontaktu"):
+        for definition in ("full", "without first-touch passes"):
             row = leicester(connection, "shot_after_recovery", window_seconds=window, definition=definition)
             assert row["league_rank"] <= 3
 
@@ -38,14 +38,14 @@ def test_counters_and_pressing_statement(connection):
 
 
 def test_weakness_statements(connection):
-    crosses = leicester(connection, "conceded_profile", measure="Celne dośrodkowania rywali")
-    headers = leicester(connection, "conceded_profile", measure="xG rywali po strzałach głową")
-    corners = leicester(connection, "conceded_profile", scope="home", measure="xG rywali po rożnych")
+    crosses = leicester(connection, "conceded_profile", measure="Accurate crosses by opponents")
+    headers = leicester(connection, "conceded_profile", measure="Opponent xG from headers")
+    corners = leicester(connection, "conceded_profile", scope="home", measure="Opponent xG from corners")
     assert max(crosses["league_rank"], headers["league_rank"], corners["league_rank"]) <= 3
     assert leicester(connection, "ppda", scope="home")["league_rank"] >= 15
 
 
 def test_high_press_against_leicester_statement(connection):
-    row = leicester(connection, "recoveries_by_third", side="odbiory rywali", third="tercja ataku")
+    row = leicester(connection, "recoveries_by_third", side="opponent recoveries", third="attacking third")
     assert row["value"] < row["league_average"]
     assert row["league_rank"] >= 15
