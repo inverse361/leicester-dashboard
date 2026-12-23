@@ -12,9 +12,9 @@ match_shots AS (
         match_id,
         team_id,
         SUM(xg) FILTER (WHERE NOT is_penalty) AS xg_without_penalties,
-        SUM(xg) FILTER (WHERE source = 'Kontry') AS counter_xg,
-        COUNT(*) FILTER (WHERE source = 'Kontry') AS counter_shots,
-        COUNT(*) FILTER (WHERE source = 'Kontry' AND is_goal) AS counter_goals
+        SUM(xg) FILTER (WHERE source = 'Counters') AS counter_xg,
+        COUNT(*) FILTER (WHERE source = 'Counters') AS counter_shots,
+        COUNT(*) FILTER (WHERE source = 'Counters' AND is_goal) AS counter_goals
     FROM shots
     GROUP BY match_id, team_id
 ),

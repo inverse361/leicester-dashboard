@@ -17,11 +17,11 @@ SELECT
     events.event_type = 'Own Goal For' OR events.outcome = 'Goal' AS is_goal,
     COALESCE(events.sub_type = 'Penalty', FALSE) AS is_penalty,
     CASE
-        WHEN events.event_type = 'Own Goal For' THEN 'Samobójcze'
-        WHEN events.sub_type = 'Penalty' THEN 'Karne'
-        WHEN events.play_pattern IN ('From Corner', 'From Free Kick') THEN 'Rożne i wolne'
-        WHEN events.play_pattern = 'From Counter' THEN 'Kontry'
-        ELSE 'Pozostała gra'
+        WHEN events.event_type = 'Own Goal For' THEN 'Own goals'
+        WHEN events.sub_type = 'Penalty' THEN 'Penalties'
+        WHEN events.play_pattern IN ('From Corner', 'From Free Kick') THEN 'Corners and free kicks'
+        WHEN events.play_pattern = 'From Counter' THEN 'Counters'
+        ELSE 'Open play'
     END AS source
 FROM events
 JOIN team_matches USING (match_id, team_id)

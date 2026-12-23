@@ -5,11 +5,11 @@ WITH ball_actions AS (
         team_id, player_id, event_type, sub_type, outcome,
         x, y, end_x, end_y, xg, recipient_id, play_pattern,
         CASE
-            WHEN event_type = 'Ball Recovery' THEN 'zebranie piłki'
-            WHEN event_type = 'Interception' THEN 'przechwyt'
-            WHEN event_type = 'Duel' THEN 'odbiór w pojedynku'
+            WHEN event_type = 'Ball Recovery' THEN 'ball recovery'
+            WHEN event_type = 'Interception' THEN 'interception'
+            WHEN event_type = 'Duel' THEN 'tackle'
             WHEN event_type = 'Pass' AND sub_type IN ('Recovery', 'Interception') AND outcome IS NULL
-                THEN 'pierwszy kontakt'
+                THEN 'first-touch pass'
         END AS recovery_kind,
         event_type = 'Referee Ball-Drop'
             OR COALESCE(sub_type IN ('Throw-in', 'Free Kick', 'Corner', 'Goal Kick', 'Kick Off', 'Penalty'), FALSE)

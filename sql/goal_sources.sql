@@ -1,12 +1,12 @@
 WITH sources AS (
     SELECT * FROM (
-        VALUES ('Rożne i wolne'), ('Karne'), ('Kontry'), ('Pozostała gra'), ('Samobójcze')
+        VALUES ('Corners and free kicks'), ('Penalties'), ('Counters'), ('Open play'), ('Own goals')
     ) AS names (source)
 ),
 sides AS (
-    SELECT match_id, team_id, source, is_goal, xg, 'strzelone' AS side FROM shots
+    SELECT match_id, team_id, source, is_goal, xg, 'scored' AS side FROM shots
     UNION ALL
-    SELECT match_id, opponent_id AS team_id, source, is_goal, xg, 'stracone' AS side FROM shots
+    SELECT match_id, opponent_id AS team_id, source, is_goal, xg, 'conceded' AS side FROM shots
 ),
 team_values AS (
     SELECT scope, side, team_id, source, COUNT(*) FILTER (WHERE is_goal) AS goals, SUM(xg) AS xg
@@ -17,7 +17,7 @@ team_values AS (
 all_combinations AS (
     SELECT DISTINCT scope, side, team_id, sources.source
     FROM match_scopes
-    CROSS JOIN (VALUES ('strzelone'), ('stracone')) AS side_names (side)
+    CROSS JOIN (VALUES ('scored'), ('conceded')) AS side_names (side)
     CROSS JOIN sources
 ),
 filled AS (

@@ -19,13 +19,13 @@ wide AS (
     GROUP BY scope, team_id
 ),
 long AS (
-    SELECT scope, team_id, 'Celne dośrodkowania rywali' AS measure, completed_crosses::DOUBLE AS value FROM wide
+    SELECT scope, team_id, 'Accurate crosses by opponents' AS measure, completed_crosses::DOUBLE AS value FROM wide
     UNION ALL
-    SELECT scope, team_id, 'xG rywali po strzałach głową', headed_xg FROM wide
+    SELECT scope, team_id, 'Opponent xG from headers', headed_xg FROM wide
     UNION ALL
-    SELECT scope, team_id, 'xG rywali po rożnych', corner_xg FROM wide
+    SELECT scope, team_id, 'Opponent xG from corners', corner_xg FROM wide
     UNION ALL
-    SELECT scope, team_id, 'Strzały rywali', shots FROM wide
+    SELECT scope, team_id, 'Opponent shots', shots FROM wide
 )
 SELECT
     *,

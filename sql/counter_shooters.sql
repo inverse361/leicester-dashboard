@@ -1,7 +1,7 @@
 WITH player_shots AS (
     SELECT player_id, COUNT(*) AS shots, COUNT(*) FILTER (WHERE is_goal) AS goals, SUM(xg) AS xg
     FROM shots
-    WHERE team_id = $team_id AND source = 'Kontry'
+    WHERE team_id = $team_id AND source = 'Counters'
     GROUP BY player_id
 ),
 names AS (

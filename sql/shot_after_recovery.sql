@@ -1,5 +1,5 @@
 WITH definitions AS (
-    SELECT * FROM (VALUES ('pełna'), ('bez pierwszego kontaktu')) AS names (definition)
+    SELECT * FROM (VALUES ('full'), ('without first-touch passes')) AS names (definition)
 ),
 team_values AS (
     SELECT
@@ -14,7 +14,7 @@ team_values AS (
     JOIN match_scopes USING (match_id, team_id)
     CROSS JOIN shot_windows
     CROSS JOIN definitions
-    WHERE definition = 'pełna' OR recovery_kind <> 'pierwszy kontakt'
+    WHERE definition = 'full' OR recovery_kind <> 'first-touch pass'
     GROUP BY ALL
 ),
 shares AS (

@@ -1,9 +1,9 @@
 WITH both_sides AS (
-    SELECT scope, match_scopes.team_id, 'własne odbiory' AS side, recoveries.x, danger_in_window, shot_in_window, xg_in_window
+    SELECT scope, match_scopes.team_id, 'own recoveries' AS side, recoveries.x, danger_in_window, shot_in_window, xg_in_window
     FROM match_scopes
     JOIN recoveries USING (match_id, team_id)
     UNION ALL
-    SELECT scope, match_scopes.team_id, 'odbiory rywali' AS side, recoveries.x, danger_in_window, shot_in_window, xg_in_window
+    SELECT scope, match_scopes.team_id, 'opponent recoveries' AS side, recoveries.x, danger_in_window, shot_in_window, xg_in_window
     FROM match_scopes
     JOIN recoveries
         ON recoveries.match_id = match_scopes.match_id
@@ -14,9 +14,9 @@ team_values AS (
         scope,
         side,
         CASE
-            WHEN x < pitch_length / 3 THEN 'tercja obronna'
-            WHEN x < 2 * pitch_length / 3 THEN 'środek'
-            ELSE 'tercja ataku'
+            WHEN x < pitch_length / 3 THEN 'defensive third'
+            WHEN x < 2 * pitch_length / 3 THEN 'middle third'
+            ELSE 'attacking third'
         END AS third,
         team_id,
         COUNT(*) AS recoveries,

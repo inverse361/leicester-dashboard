@@ -32,13 +32,13 @@ stint_minutes AS (
         match_id, team_id, player_id,
         GREATEST(end_second - start_second, 0) / 60.0 AS minutes,
         CASE
-            WHEN position = 'Goalkeeper' THEN 'Bramkarz'
-            WHEN position LIKE '%Center Back' THEN 'Środkowy obrońca'
-            WHEN position LIKE '%Back' THEN 'Boczny obrońca'
-            WHEN position LIKE '%Attacking Midfield' THEN 'Ofensywny pomocnik'
-            WHEN position LIKE '%Defensive Midfield' OR position LIKE '%Center Midfield' THEN 'Środkowy pomocnik'
-            WHEN position LIKE '%Midfield' OR position LIKE '%Wing' THEN 'Skrzydłowy'
-            ELSE 'Napastnik'
+            WHEN position = 'Goalkeeper' THEN 'Goalkeeper'
+            WHEN position LIKE '%Center Back' THEN 'Centre-back'
+            WHEN position LIKE '%Back' THEN 'Full-back'
+            WHEN position LIKE '%Attacking Midfield' THEN 'Attacking midfielder'
+            WHEN position LIKE '%Defensive Midfield' OR position LIKE '%Center Midfield' THEN 'Central midfielder'
+            WHEN position LIKE '%Midfield' OR position LIKE '%Wing' THEN 'Winger'
+            ELSE 'Forward'
         END AS position_group
     FROM clipped
 )

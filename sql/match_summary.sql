@@ -5,7 +5,7 @@ WITH shot_totals AS (
         COUNT(*) FILTER (WHERE NOT is_own_goal) AS shots,
         SUM(xg) AS xg,
         MAX(xg) AS best_chance_xg,
-        COUNT(*) FILTER (WHERE source = 'Kontry') AS counter_shots
+        COUNT(*) FILTER (WHERE source = 'Counters') AS counter_shots
     FROM shots
     GROUP BY match_id, team_id
 ),
