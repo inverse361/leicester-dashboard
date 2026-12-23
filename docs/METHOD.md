@@ -49,6 +49,26 @@ Zones: a 6 × 3 grid, with fewer than 40 recoveries marked as a small sample.
 same area (their x ≥ 48): tackles won and lost, interceptions, times dribbled past (Dribbled Past) and fouls,
 without offensive fouls. Lower means more intense pressing.
 
+**Style profile.** Six features of play over the season. Rank 1 means the highest value, not the best one.
+- Share of passes: team passes divided by the passes of both teams, counted for each match and then averaged.
+- Pass accuracy: accurate passes divided by all passes.
+- Long passes: passes of at least 35 pitch units divided by all passes.
+- Forward play: distance gained towards x = 120 (only gains count) divided by the whole length of accurate passes
+  and carries. 1 would mean moving the ball straight ahead every time.
+- Shot quality: mean xG of a shot, open-play shots only.
+- Recoveries per match: ball recoveries as defined above, divided by matches.
+
+| Measure | Leicester | League average | Rank |
+|---|---|---|---|
+| Share of passes | 42.6% | 50% | 18th |
+| Pass accuracy | 68.9% | 76.0% | 18th |
+| Long passes | 19.8% | 16.3% | 4th |
+| Forward play | 0.50 | 0.45 | 1st |
+| Shot quality | 0.111 | 0.093 | 1st |
+| Recoveries per match | 87.0 | 80.5 | 1st |
+
+In shot quality Leicester (0.1113) and Arsenal (0.1112) are practically level.
+
 **Where goals came from.** In this order: own goals, penalties, corners and free kicks (From Corner, From Free Kick),
 counters, open play.
 
@@ -128,6 +148,8 @@ The measure counts them as one recovery.
   statistically.
 - The data describes what happened, not why. The number of crosses allowed does not tell us whether it was
   a deliberate choice.
+- The style profile describes how a team played, not how well. The share of passes is not time on the ball, and
+  the number of recoveries also grows when a team often gives the ball away.
 - Corners and free kicks cover the whole possession after the set piece, even if the shot came later.
 - xT sees only where the ball started and ended. It ignores pressure, the positions of defenders and dribbles, and
   a player is not charged for a failed pass. It rewards wingers and playmakers and says nothing about winning the

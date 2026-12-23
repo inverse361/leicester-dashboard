@@ -12,6 +12,9 @@
 
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 32px; padding: 16px 0; border-top: 1px solid var(--line); }
 .row b, .fact b { font-size: 1.15rem; font-weight: 650; line-height: 1.35; }
+.row.profile { grid-template-columns: 1.3fr 1.5fr 1fr; align-items: center; }
+.profile strong { font-size: 1.35rem; font-weight: 650; line-height: 1.35; }
+@media (max-width: 640px) { .row.profile { grid-template-columns: 1fr; } }
 .fact { padding-top: 14px; border-top: 1px solid var(--line); }
 .fact p { margin: 4px 0 0; line-height: 1.5; }
 

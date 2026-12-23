@@ -22,6 +22,7 @@ def settings_frame():
                 "box_y_min": config.BOX_Y_MIN,
                 "box_y_max": config.BOX_Y_MAX,
                 "ppda_pass_max_x": config.PPDA_PASS_MAX_X,
+                "long_pass_length": config.LONG_PASS_LENGTH,
                 "pitch_length": config.PITCH_LENGTH,
                 "pitch_width": config.PITCH_WIDTH,
                 "zone_columns": config.ZONE_COLUMNS,
