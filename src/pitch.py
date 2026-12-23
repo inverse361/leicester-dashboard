@@ -240,10 +240,8 @@ def draw_zones(zones, labels, hovers, color, direction, height):
     highest = zones["value"].max()
     shapes = [zone_shape(zone, color, 0.08 + 0.62 * zone.value / highest) for zone in zones.itertuples()]
     annotations = [zone_label(zone, label) for zone, label in zip(zones.itertuples(), labels)]
-    figure.update_layout(
-        shapes=shapes + list(figure.layout.shapes),
-        annotations=list(figure.layout.annotations) + annotations,
-    )
+    figure.layout.shapes = shapes + pitch_shapes()
+    figure.layout.annotations = list(figure.layout.annotations) + annotations
     add_zone_hover(figure, zones, hovers)
     return figure
 
