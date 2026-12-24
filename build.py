@@ -9,6 +9,7 @@ from src.config import NO_COMPARISON, ROOT, SITE_TITLE, SOURCE_NOTE, WIDE_CHARTS
 from src.language import LANGUAGES, language, t
 from src.screens import SCREENS
 from src.style import read_asset, style_sheet
+from src.text import with_bold
 
 OUTPUT = ROOT / "index.html"
 
@@ -33,7 +34,7 @@ def add_figure(figure, charts):
 def panel(block, content):
     return (
         f"<article class='panel'><h4>{escape(block['title'])}</h4>"
-        f"<div class='scroll'>{content}</div><p class='note'>{escape(block['note'])}</p></article>"
+        f"<div class='scroll'>{content}</div><p class='note'>{with_bold(escape(block['note']))}</p></article>"
     )
 
 
@@ -100,7 +101,7 @@ def compare_html(block, charts):
 RENDER = {
     "title": lambda block, charts: f"<h1>{escape(block['text'])}</h1>",
     "heading": lambda block, charts: f"<h{block['level']}>{escape(block['text'])}</h{block['level']}>",
-    "note": lambda block, charts: f"<p class='note'>{escape(block['text'])}</p>",
+    "note": lambda block, charts: f"<p class='note'>{with_bold(escape(block['text']))}</p>",
     "html": lambda block, charts: block["text"],
     "chart": chart_html,
     "table": table_html,

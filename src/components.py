@@ -1,11 +1,11 @@
 from src.language import t
-from src.text import place
+from src.text import place, with_bold
 
 
 def number_tile(label, value, detail, explanation, strip=""):
     return (
         f"<div><div class='quiet'>{label}</div><strong>{value}</strong>{strip}"
-        f"<div>{detail}</div><div class='quiet note'>{explanation}</div></div>"
+        f"<div class='detail'>{with_bold(detail)}</div><div class='quiet note'>{with_bold(explanation)}</div></div>"
     )
 
 
@@ -32,11 +32,11 @@ def league_strip(teams, lower_is_better):
 
 
 def league_detail(average_text, rank):
-    return t("league average {average} · {place}", average=average_text, place=place(rank))
+    return t("league average {average} · **{place}**", average=average_text, place=place(rank))
 
 
 def fact(headline, evidence):
-    return f"<div class='fact'><b>{headline}</b><p class='quiet'>{evidence}</p></div>"
+    return f"<div class='fact'><b>{headline}</b><p class='quiet'>{with_bold(evidence)}</p></div>"
 
 
 def player_card(name, role, sentence, measures):
@@ -44,7 +44,7 @@ def player_card(name, role, sentence, measures):
         f"<div class='score'><span>{label}</span><b class='{'high' if strong else ''}'>{text}</b></div>"
         for label, text, strong in measures
     )
-    return f"<div><h5>{name}</h5><div class='quiet'>{role}</div><p>{sentence}</p>{rows}</div>"
+    return f"<div><h5>{name}</h5><div class='quiet'>{role}</div><p>{with_bold(sentence)}</p>{rows}</div>"
 
 
 def card_grid(cards):
@@ -53,5 +53,5 @@ def card_grid(cards):
 
 def conclusion_rows(items):
     return "".join(
-        f"<div class='row'><b>{headline}</b><div class='quiet'>{evidence}</div></div>" for headline, evidence in items
+        f"<div class='row'><b>{headline}</b><div class='quiet'>{with_bold(evidence)}</div></div>" for headline, evidence in items
     )

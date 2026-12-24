@@ -61,5 +61,5 @@ def test_english_numbers_and_ranks():
 
 def test_polish_numbers_and_ranks(polish):
     assert (number(7.74), separators()) == ("7,7", ", ")
-    assert place(2) == "2. miejsce na 20"
+    assert place(2) == "2.\u00a0miejsce na\u00a020"
     assert t("Goals") == "Gole"

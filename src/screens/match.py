@@ -67,8 +67,8 @@ def shot_block(match_id, own_shots, rival_shots, rival, view):
     return chart(
         t("Shot map"),
         t(
-            "A bigger mark is a better chance (higher xG), a ball is a goal. "
-            "Leicester attack to the right, the opponent to the left."
+            "A **bigger mark** is a better chance (higher xG), a **ball** is a goal. "
+            "Leicester attack **to the right**, the opponent **to the left**."
         ),
         shot_map(own_shots, rival_shots, rival.team),
         f"shots_{match_id}_{view}",
@@ -78,7 +78,7 @@ def shot_block(match_id, own_shots, rival_shots, rival, view):
 def recovery_block(match_id, view):
     return chart(
         t("Where Leicester won the ball"),
-        t("Each point is a recovery. Diamond: a shot followed within {window} seconds.", window=SHOT_WINDOW),
+        t("Each **point** is a recovery. **Diamond**: a shot followed within {window} seconds.", window=SHOT_WINDOW),
         recovery_map(load("recovery_points", match_id=match_id, team_id=LEICESTER_ID)),
         f"recoveries_{match_id}_{view}",
     )
@@ -87,7 +87,7 @@ def recovery_block(match_id, view):
 def race_block(match_id, own_shots, rival_shots, rival, view):
     return chart(
         t("How xG built up"),
-        t("Each step is a shot: the higher the step, the better the chance. A ball marks a goal."),
+        t("Each **step** is a shot: the higher the step, the better the chance. A **ball** marks a goal."),
         xg_race(own_shots, rival_shots, rival.team),
         f"race_{match_id}_{view}",
     )
@@ -117,7 +117,7 @@ def match_blocks(season, match_id, view):
         *([columns(left, right)] if view == "single" else left + right),
         heading(t("Three findings"), 3),
         html(conclusion_rows(match_conclusions(leicester, rival, season))),
-        note(t("One match is a small sample: the findings describe this game, not the style of the team.")),
+        note(t("One match is a **small sample**: the findings describe this game, not the style of the team.")),
     ]
 
 

@@ -81,8 +81,8 @@ def measure_tiles():
         ),
     ]
     how_to_read = t(
-        "Each dot is one team, further right means a higher rank. "
-        "The blue dot is Leicester, the line is the league average."
+        "Each **dot** is one team, further right means a higher rank. "
+        "The **blue dot** is Leicester, the **line** is the league average."
     )
     return [html(number_row(tiles)), note(how_to_read)]
 
@@ -111,7 +111,7 @@ def routes_chart(choice):
     return chart(
         routes_title(routes),
         t(
-            "The grey dot is where the ball was won, the line is the path of the ball, the mark at the end is a shot "
+            "The **grey dot** is where the ball was won, the **line** is the path of the ball, the **mark at the end** is a shot "
             "or a goal. Hover over a dot to see the player and the match."
         ),
         route_map(routes),
@@ -123,8 +123,8 @@ def zones_chart():
     return chart(
         t("Where recoveries led to a dangerous attack"),
         t(
-            "Share of recoveries followed within {window} s by a shot or an entry into the box. A stronger colour means "
-            "more often. An asterisk (*) marks fewer than {minimum} recoveries, which is a small sample.",
+            "Share of recoveries followed within {window} s by a shot or an entry into the box. A **stronger colour** means "
+            "more often. An **asterisk** (*) marks fewer than {minimum} recoveries, which is a small sample.",
             window=SHOT_WINDOW,
             minimum=MIN_ZONE_RECOVERIES,
         ),
@@ -137,8 +137,8 @@ def league_chart():
     return chart(
         t("Shot within {window} s of a recovery: the whole league", window=SHOT_WINDOW),
         t(
-            "A longer bar means more recoveries turned into a quick shot. "
-            "The blue bar is Leicester, the light grey one is the league average."
+            "A **longer bar** means more recoveries turned into a quick shot. "
+            "The **blue bar** is Leicester, the **light grey one** is the league average."
         ),
         league_bars(season_shots()),
         "league",
@@ -152,8 +152,8 @@ def windows_chart():
     return chart(
         t("What if the limit were {others} seconds instead of {window}?", others=others, window=SHOT_WINDOW),
         t(
-            "The {window}-second limit is an arbitrary choice, so others are checked too. The bars show the share of recoveries "
-            "that ended in a shot within that time. Leicester rank {lowest} or higher in the league every time.",
+            "The {window}-second limit is an arbitrary choice, so others are checked too. The **bars** show the share of recoveries "
+            "that ended in a shot within that time. Leicester rank **{lowest} or higher** in the league every time.",
             window=SHOT_WINDOW,
             lowest=rank_text(lowest),
         ),
@@ -188,7 +188,7 @@ def venues_table():
     ]
     return table(
         t("Home and away"),
-        t("The rank among the 20 teams is in brackets. Only 19 matches each, so small differences may be down to chance."),
+        t("The rank among the 20 teams is **in brackets**. **Only 19 matches each**, so small differences may be down to chance."),
         pd.DataFrame(rows).set_index(t("Measure")),
         "venues",
     )
@@ -197,7 +197,7 @@ def venues_table():
 def deep_ranks_text():
     frame = load("deep_danger_windows")
     leicester = frame[frame["team_id"] == LEICESTER_ID]
-    return ", ".join(f"{row.window_seconds} s: {rank_text(row.league_rank)}" for row in leicester.itertuples())
+    return ", ".join(f"{row.window_seconds} s: **{rank_text(row.league_rank)}**" for row in leicester.itertuples())
 
 
 def quick_shot_finding():
@@ -205,8 +205,8 @@ def quick_shot_finding():
     return (
         t("Recoveries turned into a quick shot more often than elsewhere"),
         t(
-            "{shots} of {recoveries} recoveries, {value} against an average of {average} ({place}). "
-            "{goals} of {all_goals} goals came within {window} s of a recovery, {goals_place}.",
+            "{shots} of {recoveries} recoveries, **{value}** against an average of {average} (**{place}**). "
+            "**{goals} of {all_goals}** goals came within {window} s of a recovery, **{goals_place}**.",
             shots=int(shot.recoveries_with_shot),
             recoveries=int(shot.recoveries),
             value=percent(shot.value),
@@ -226,7 +226,7 @@ def deep_recovery_finding():
     return (
         t("Dangerous even after winning the ball near their own goal"),
         t(
-            "{value} of recoveries in their own third led to a dangerous attack, league average {average}. "
+            "**{value}** of recoveries in their own third led to a dangerous attack, league average {average}. "
             "League rank for different limits: {ranks}.",
             value=percent(deep.value),
             average=percent(deep.league_average),
@@ -240,8 +240,8 @@ def counter_finding():
     return (
         t("Many counter-attacks, little high pressing"),
         t(
-            "{counters} counter-attacks per match against an average of {average} ({place}). "
-            "PPDA {ppda}, which is {ppda_place} for pressing intensity.",
+            "**{counters}** counter-attacks per match against an average of {average} (**{place}**). "
+            "PPDA **{ppda}**, which is **{ppda_place}** for pressing intensity.",
             counters=number(counter.counters_per_match),
             average=number(counter.counters_average),
             place=place(counter.counters_rank),
@@ -256,7 +256,7 @@ def season_conclusions():
     return [
         heading(t("Three findings")),
         html(conclusion_rows(items)),
-        note(t("The findings describe one season of 38 matches. They show what happened, not why.")),
+        note(t("The findings describe **one season of 38 matches**. They show what happened, **not why**.")),
     ]
 
 

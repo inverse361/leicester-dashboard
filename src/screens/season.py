@@ -36,20 +36,20 @@ def season_tiles(row):
         (
             t("Goals for and against"),
             f"{int(row.goals_for)}:{int(row.goals_against)}",
-            t("scored: {place}", place=place(row.goals_for_rank)),
-            t("conceded: {place} (1st = fewest)", place=place(row.goals_against_rank)),
+            t("scored: **{place}**", place=place(row.goals_for_rank)),
+            t("conceded: **{place}** (1st = fewest)", place=place(row.goals_against_rank)),
         ),
         (
             "xG",
             f"{number(row.xg_for)}:{number(row.xg_against)}",
-            t("own: {place}", place=place(row.xg_for_rank)),
+            t("own: **{place}**", place=place(row.xg_for_rank)),
             t(
-                "own without penalties: {xg} ({place})",
+                "own without penalties: {xg} (**{place}**)",
                 xg=number(row.xg_without_penalties),
                 place=place(row.xg_without_penalties_rank),
             )
             + "<br>"
-            + t("opponents: {place} (1st = lowest)", place=place(row.xg_against_rank)),
+            + t("opponents: **{place}** (1st = lowest)", place=place(row.xg_against_rank)),
         ),
     ]
     return html(number_row(tiles))
@@ -83,8 +83,8 @@ def venue_table():
     return table(
         t("Home versus away"),
         t(
-            "The rank among the 20 teams over the same group of matches is in brackets. "
-            "Home and away are only 19 matches each."
+            "The rank among the 20 teams over the same group of matches is **in brackets**. "
+            "Home and away are **only 19 matches each**."
         ),
         pd.DataFrame(columns).rename_axis(t("Measure")),
         "venue_table",
@@ -95,8 +95,8 @@ def matches_chart(matches):
     return chart(
         t("Match by match: xG and score"),
         t(
-            "Blue bars going up are Leicester xG, green bars going down are the opponent's xG. "
-            "The score is at the bottom (Leicester goals first), a brighter one means a win."
+            "**Blue bars** going up are Leicester xG, **green bars** going down are the opponent's xG. "
+            "The **score** is at the bottom (Leicester goals first), a brighter one means a win."
         ),
         season_bars(matches),
         "matches",

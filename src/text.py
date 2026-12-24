@@ -1,3 +1,4 @@
+import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from src.language import is_polish, t
@@ -31,6 +32,10 @@ def place_from_top(rank):
     if int(rank) == 1:
         return t("the most in the league")
     return t("{rank} highest in the league", rank=rank_text(rank))
+
+
+def with_bold(text):
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
 
 
 def surname(full_name):

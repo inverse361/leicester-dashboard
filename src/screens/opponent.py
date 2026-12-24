@@ -25,7 +25,7 @@ def penalty_row():
 
 def against_league(measure, value, average, position, few_matches=False):
     comparison = t(
-        "Leicester {value}, league average {average}, {position}", value=value, average=average, position=position
+        "Leicester **{value}**, league average {average}, **{position}**", value=value, average=average, position=position
     )
     warning = f" {t('(only 19 matches)')}" if few_matches else ""
     return f"{measure} {comparison}{warning}."
@@ -101,8 +101,8 @@ def crosses_tip():
     return (
         t("Look for crosses and headers"),
         t(
-            "{crosses} accurate crosses by opponents against Leicester ({crosses_place}) "
-            "and {xg} opponent xG from headers ({xg_place}).",
+            "**{crosses}** accurate crosses by opponents against Leicester (**{crosses_place}**) "
+            "and **{xg}** opponent xG from headers (**{xg_place}**).",
             crosses=int(crosses.value),
             crosses_place=place_from_top(crosses.league_rank),
             xg=number(headers.value),
@@ -116,8 +116,8 @@ def cover_tip():
     return (
         t("Protect your back line even when you attack their box"),
         t(
-            "{attacks} dangerous Leicester attacks started with a recovery in their own third "
-            "({share} of such recoveries, league {average}).",
+            "**{attacks}** dangerous Leicester attacks started with a recovery in their own third "
+            "(**{share}** of such recoveries, league {average}).",
             attacks=int(deep.dangerous),
             share=percent(deep.value),
             average=percent(deep.league_average),
@@ -130,7 +130,7 @@ def counter_tip():
     return (
         t("On the counter, mark {player} first", player=shooter.player_name),
         t(
-            "{shots} shots from counter-attacks, {goals} goals and {share} of all Leicester xG from counter-attacks.",
+            "**{shots}** shots from counter-attacks, **{goals}** goals and **{share}** of all Leicester xG from counter-attacks.",
             shots=shooter.shots,
             goals=shooter.goals,
             share=percent(shooter.share, 0),
@@ -143,8 +143,8 @@ def pressing_tip():
     return (
         t("Do not build the plan on winning the ball near their goal"),
         t(
-            "{value} of opponent recoveries in Leicester's defensive third led to a dangerous attack, "
-            "league average {average} ({place}).",
+            "**{value}** of opponent recoveries in Leicester's defensive third led to a dangerous attack, "
+            "league average {average} (**{place}**).",
             value=percent(high_press.value),
             average=percent(high_press.league_average),
             place=place(high_press.league_rank),
@@ -163,8 +163,8 @@ def loss_chart():
     return chart(
         t("Where losing the ball hurt the most"),
         t(
-            "The pitch from your side. Share of Leicester recoveries in each zone followed within {window} s by a shot "
-            "or an entry into the box. Asterisk (*): fewer than {minimum} recoveries.",
+            "The pitch **from your side**. Share of Leicester recoveries in each zone followed within {window} s by a shot "
+            "or an entry into the box. **Asterisk** (*): fewer than {minimum} recoveries.",
             window=SHOT_WINDOW,
             minimum=MIN_ZONE_RECOVERIES,
         ),
@@ -177,8 +177,8 @@ def entries_chart():
     return chart(
         t("Where opponents entered Leicester's box from"),
         t(
-            "The pitch from your side. Number of passes and carries that ended in the box (corners included), "
-            "by starting point. The league average is below."
+            "The pitch **from your side**. Number of passes and carries that ended in the box (corners included), "
+            "by starting point. The **league average** is below."
         ),
         entry_zone_map(leicester_rows("conceded_entries"), t("Your attacking direction →")),
         "entry_zones",
@@ -191,8 +191,8 @@ def conceded_chart():
     return chart(
         t("How Leicester conceded ({goals} goals in the season)", goals=int(conceded["goals"].sum())),
         t(
-            "Blue bars are goals conceded by Leicester, grey bars are the average team in the league. "
-            "A lower bar is better for Leicester."
+            "**Blue bars** are goals conceded by Leicester, **grey bars** are the average team in the league. "
+            "A **lower bar** is better for Leicester."
         ),
         compare_bars(
             [t(source) for source in conceded["source"]],
@@ -212,8 +212,8 @@ def screen():
         fact_columns(),
         note(
             t(
-                "The tips come from one season and from on-ball events. "
-                "The data does not show where players stood off the ball."
+                "The tips come from **one season** and from on-ball events. "
+                "The data **does not show where players stood** off the ball."
             )
         ),
         columns([loss_chart()], [entries_chart()]),

@@ -54,7 +54,7 @@ def card_sentence(first, top):
     if top.percentile < HIGH_PERCENTILE:
         return t("Does not stand out in these measures. They do not show positioning and marking.")
     return t(
-        "{measure}: {rank} of {peers} {group} in the league.",
+        "{measure}: **{rank}** of {peers} {group} in the league.",
         measure=t(SHORT_LABELS[top.measure]),
         rank=rank_text(top.league_rank),
         peers=int(top.peers),
@@ -79,10 +79,10 @@ def key_player_card(player):
 def key_players(players):
     cards = [key_player_card(players[players["player_name"] == name]) for name in KEY_PLAYERS]
     how_to_read = t(
-        "Three measures per 90 minutes in which the player ranks best against others in his position in the league. "
-        "The number next to a measure is a percentile: 90 means better than 90% of the players compared. "
-        "A blue number is at least {high}, a grey one is lower. Recoveries to shot and quick attacks cover up to "
-        "{window} s after the ball is won. The measures do not cover positioning and marking, "
+        "Three measures **per 90 minutes** in which the player ranks best against others in his position in the league. "
+        "The number next to a measure is a **percentile**: 90 means better than 90% of the players compared. "
+        "A **blue number** is at least {high}, a **grey one** is lower. Recoveries to shot and quick attacks cover up to "
+        "{window} s after the ball is won. The measures **do not cover positioning and marking**, "
         "so they describe defenders only in part.",
         high=HIGH_PERCENTILE,
         window=SHOT_WINDOW,
@@ -103,7 +103,7 @@ def profile_block(player):
     name = t("{player}: measures per 90 minutes", player=first.player_name)
     if not first.has_enough_minutes:
         how_to_read = t(
-            "Only {minutes} minutes (minimum {minimum}), so there is no comparison with the league.",
+            "**Only {minutes} minutes** (minimum {minimum}), so there is no comparison with the league.",
             minutes=number(first.minutes, 0),
             minimum=MIN_MINUTES,
         )
@@ -112,8 +112,8 @@ def profile_block(player):
         how_to_read = t("These measures describe outfield play, so the goalkeeper is not compared with the league.")
         return table(name, how_to_read, totals_table(player), "profile")
     how_to_read = t(
-        "Percentile among {peers} {group} in the league with at least {minimum} minutes. "
-        "A longer bar = more often than others. Hover to see the value.",
+        "**Percentile** among {peers} {group} in the league with at least {minimum} minutes. "
+        "A **longer bar** = more often than others. Hover to see the value.",
         peers=int(first.peers),
         group=t(PEER_NAMES[first.position_group]),
         minimum=MIN_MINUTES,
@@ -127,7 +127,7 @@ def recoveries_chart(player):
     own = recoveries[recoveries["player_id"] == first.player_id]
     return chart(
         t("{player}: where he won the ball ({count})", player=first.player_name, count=len(own)),
-        t("Each point is a recovery in the season. Diamond: a shot followed within {window} seconds.", window=SHOT_WINDOW),
+        t("Each **point** is a recovery in the season. **Diamond**: a shot followed within {window} seconds.", window=SHOT_WINDOW),
         recovery_map(own),
         "player_recoveries",
     )
@@ -137,8 +137,8 @@ def xt_zones_chart():
     return chart(
         t("How dangerous each part of the pitch is"),
         t(
-            "The number is the chance, in percent, that a team with the ball in this zone goes on to score. "
-            "It is based on the whole league. A stronger colour means a higher chance."
+            "The **number** is the chance, in percent, that a team with the ball in this zone goes on to score. "
+            "It is based on the whole league. A **stronger colour** means a higher chance."
         ),
         xt_zone_map(load("xt_zone_values")),
         "xt_zones",
@@ -163,9 +163,9 @@ def xt_players_chart(players):
     return chart(
         t("Who moved the ball to more dangerous places"),
         t(
-            "xT per 90 minutes: how much the player's accurate passes and carries raised the chance of a goal. "
+            "**xT per 90 minutes**: how much the player's accurate passes and carries raised the chance of a goal. "
             "Moving the ball backwards counts against him. Minimum {minimum} minutes. "
-            "This is not Kanté's strength: {place}.",
+            "This is **not Kanté's strength**: {place}.",
             minimum=MIN_MINUTES,
             place=kante.detail,
         ),
@@ -178,8 +178,8 @@ def chains_chart(chains):
     return chart(
         t("Most common chains from recovery to shot"),
         t(
-            "Consecutive players on the ball in attacks that ended in a shot within {window} s. "
-            "Exact repeats are rare, so this is a small sample.",
+            "**Consecutive players** on the ball in attacks that ended in a shot within {window} s. "
+            "Exact repeats are rare, so this is a **small sample**.",
             window=SHOT_WINDOW,
         ),
         chain_bars(chains.head(10)),
@@ -193,7 +193,7 @@ def pairs_chart(chains):
     pairs["chain"] = pairs["recovered_by"].map(surname) + " … " + pairs["shot_by"].map(surname)
     return chart(
         t("Who won the ball and who took the shot"),
-        t("The first and last player of the same attack, no matter who touched the ball in between."),
+        t("The **first and last player** of the same attack, no matter who touched the ball in between."),
         chain_bars(pairs.nlargest(10, ["times", "xg"])),
         "pairs",
     )

@@ -12,7 +12,7 @@
 }
 .stMainBlockContainer h1 { max-width: 20ch; padding-bottom: 1.5rem; color: var(--green); font-size: clamp(2.4rem, 5vw, 4rem); text-wrap: balance; }
 [data-testid="stCaptionContainer"] { opacity: 1; }
-[data-testid="stCaptionContainer"] p { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+[data-testid="stCaptionContainer"] p { color: var(--soft); font-size: 1rem; line-height: 1.6; }
 
 .stAppHeader { background: transparent; }
 [data-testid="stTopNav"] {

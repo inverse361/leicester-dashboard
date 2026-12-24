@@ -6,22 +6,22 @@ UNUSUAL = {
     "ppda": (
         "Pressing was looser than usual",
         "Pressing was tighter than usual",
-        "PPDA {value}, average over 38 matches {average}. A lower number means more intense pressing.",
+        "PPDA **{value}**, average over 38 matches {average}. A lower number means more intense pressing.",
     ),
     "counter_shots": (
         "More shots from counter-attacks than usual",
         "Fewer shots from counter-attacks than usual",
-        "From counter-attacks: {value}, match average {average}.",
+        "From counter-attacks: **{value}**, match average {average}.",
     ),
     "dangerous_recoveries": (
         "More dangerous attacks after recoveries than usual",
         "Fewer dangerous attacks after recoveries than usual",
-        "A shot or an entry into the box within {window} s of a recovery: {value}, match average {average}.",
+        "A shot or an entry into the box within {window} s of a recovery: **{value}**, match average {average}.",
     ),
     "rival_shots": (
         "The opponent shot more often than usual",
         "The opponent shot less often than usual",
-        "Opponent shots: {value}, match average {average}.",
+        "Opponent shots: **{value}**, match average {average}.",
     ),
 }
 
@@ -43,7 +43,7 @@ def xg_conclusion(leicester, rival):
     else:
         headline = t("The opponent had the better chances ({team})", team=rival.team)
     evidence = t(
-        "xG {own_xg} to {rival_xg}, shots {own_shots}:{rival_shots}. Leicester {result} {goals_for}:{goals_against}.",
+        "xG **{own_xg}** to **{rival_xg}**, shots **{own_shots}:{rival_shots}**. Leicester {result} **{goals_for}:{goals_against}**.",
         own_xg=number(leicester.xg, 2),
         rival_xg=number(rival.xg, 2),
         own_shots=leicester.shots,
@@ -63,8 +63,8 @@ def recovery_conclusion(leicester, season_share):
         count=leicester.recoveries_to_shot,
     )
     evidence = t(
-        "That is {share} of {recoveries} recoveries, {comparison} Leicester's season average ({average}). "
-        "Worth {xg} xG in total.",
+        "That is **{share}** of {recoveries} recoveries, **{comparison}** Leicester's season average ({average}). "
+        "Worth **{xg}** xG in total.",
         share=percent(share),
         recoveries=leicester.recoveries,
         comparison=compared_to(share, season_share),

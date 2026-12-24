@@ -1,7 +1,9 @@
 .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 24px; margin-bottom: 1rem; }
 .numbers > div { padding-top: 16px; border-top: 1px solid var(--line); }
-.numbers strong { display: block; margin: 4px 0; font-size: 1.8rem; font-weight: 650; line-height: 1.5; }
-.quiet { color: var(--muted); }
+.numbers > div > strong { display: block; margin: 4px 0; font-size: 1.8rem; font-weight: 650; line-height: 1.5; }
+.quiet { color: var(--soft); }
+.numbers .detail { color: var(--soft); }
+:is(.quiet, .detail, .note, [data-testid="stCaptionContainer"]) strong { color: var(--text); font-weight: 650; }
 .numbers .quiet + .quiet, .numbers .note { font-size: .9rem; line-height: 1.45; }
 
 .strip { position: relative; height: 28px; margin: 4px 8px; }

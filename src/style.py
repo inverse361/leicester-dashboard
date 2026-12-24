@@ -1,8 +1,8 @@
-from src.config import BACKGROUND, BLUE, DOT, GREEN, LINE, MUTED, NAV, NAV_LINE, PANEL, ROOT, TEXT
+from src.config import BACKGROUND, BLUE, DOT, GREEN, LINE, MUTED, NAV, NAV_LINE, PANEL, ROOT, SOFT, TEXT
 
 COLORS = {
     "background": BACKGROUND, "panel": PANEL, "nav": NAV, "nav-line": NAV_LINE, "line": LINE,
-    "text": TEXT, "muted": MUTED, "dot": DOT, "blue": BLUE, "green": GREEN,
+    "text": TEXT, "muted": MUTED, "soft": SOFT, "dot": DOT, "blue": BLUE, "green": GREEN,
 }
 
 
