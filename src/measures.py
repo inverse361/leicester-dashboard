@@ -27,6 +27,6 @@ def leicester_row(name, scope="all"):
     return leicester_rows(name, scope).iloc[0]
 
 
-def shot_row(scope="all", window=SHOT_WINDOW, definition="full"):
+def shot_row(scope="all", window=SHOT_WINDOW):
     rows = leicester_rows("shot_after_recovery", scope)
-    return rows[(rows["window_seconds"] == window) & (rows["definition"] == definition)].iloc[0]
+    return rows[(rows["window_seconds"] == window) & (rows["definition"] == "full")].iloc[0]
