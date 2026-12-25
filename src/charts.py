@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 from src.ball import add_goals
 from src.config import AVERAGE, BACKGROUND, BLUE, FONT, GREEN, GRID, LEICESTER_ID, LINE, MUTED, PANEL, TEXT
 from src.language import separators, t
-from src.text import number, rank_text, scorer
+from src.text import number, percent, rank_text, scorer
 
 AVERAGE_ID = 0
 LABEL_GAP = 12
@@ -107,10 +107,10 @@ def highlight(text, team_id):
     return text
 
 
-def league_bars(frame, suffix="%", height=600):
+def league_bars(frame, height=600):
     ordered = with_average_row(frame)
     colors = {LEICESTER_ID: BLUE, AVERAGE_ID: AVERAGE}
-    values = [number(value) + suffix for value in ordered["value"]]
+    values = [percent(value) for value in ordered["value"]]
     figure = base_chart(height, legend=False)
     add_rounded_bars(
         figure, ordered["value"], ordered["team"],

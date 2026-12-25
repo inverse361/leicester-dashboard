@@ -5,6 +5,7 @@ from src.language import is_polish, t
 
 OWN_GOAL = "Own goal"
 ENDINGS = {1: "st", 2: "nd", 3: "rd"}
+TOLERANCE = 0.1
 
 
 def number(value, digits=1):
@@ -50,9 +51,9 @@ def scorer(name):
     return t(name) if name == OWN_GOAL else name
 
 
-def compared_to(value, average, tolerance=0.1):
-    if value > average * (1 + tolerance):
+def compared_to(value, average):
+    if value > average * (1 + TOLERANCE):
         return t("more than")
-    if value < average * (1 - tolerance):
+    if value < average * (1 - TOLERANCE):
         return t("less than")
     return t("about the same as")
