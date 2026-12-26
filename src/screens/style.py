@@ -2,7 +2,7 @@ import pandas as pd
 
 from src.blocks import buttons, chart, columns, heading, html, note, table, title
 from src.charts import league_bars, window_bars
-from src.components import conclusion_rows, league_detail, league_strip, number_row
+from src.components import conclusion_rows, league_strip, number_row
 from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WINDOWS
 from src.language import t, translated
 from src.measures import leicester_row, leicester_rows, load, shot_row
@@ -39,7 +39,7 @@ def measure_tile(label, row, text, explanation, frame, lower_is_better):
     return (
         label,
         text(row.value),
-        league_detail(text(row.league_average), row.league_rank),
+        f"{t('league average')} {text(row.league_average)}<br>**{place(row.league_rank)}**",
         explanation,
         strip(frame, text, lower_is_better),
     )
@@ -47,6 +47,14 @@ def measure_tile(label, row, text, explanation, frame, lower_is_better):
 
 def measure_tiles():
     tiles = [
+        measure_tile(
+            t("Ball possession"),
+            leicester_row("possession"),
+            percent,
+            t("Share of the passes made by both teams. 1st had the most of the ball."),
+            season_values("possession"),
+            False,
+        ),
         measure_tile(
             t("Shot within {window} s of a recovery", window=SHOT_WINDOW),
             shot_row(),
@@ -64,7 +72,7 @@ def measure_tiles():
             True,
         ),
         measure_tile(
-            t("Share of xG from counter-attacks"),
+            t("Share of xG from counters"),
             leicester_row("counter_attacks"),
             percent,
             t("xG is the chance of scoring from a given position. Penalties are not included."),
@@ -183,7 +191,7 @@ def venues_table():
         venue_row(t("Shot within {window} s of a recovery", window=SHOT_WINDOW), shot_row, percent),
         venue_row(danger, lambda scope: leicester_row("danger_after_recovery", scope), percent),
         venue_row(t("Time from recovery to shot"), lambda scope: leicester_row("time_to_shot", scope), seconds),
-        venue_row(t("Share of xG from counter-attacks"), lambda scope: leicester_row("counter_attacks", scope), percent),
+        venue_row(t("Share of xG from counters"), lambda scope: leicester_row("counter_attacks", scope), percent),
         venue_row("PPDA", lambda scope: leicester_row("ppda", scope), number),
     ]
     return table(

@@ -43,6 +43,11 @@ season, including penalties, set pieces and opponents' own goals. For Leicester 
 **Dangerous attack after a recovery.** A shot, or an accurate pass or carry from outside into the box, within 15 s.
 Zones: a 6 × 3 grid, with fewer than 40 recoveries marked as a small sample.
 
+**Ball possession.** The team's passes divided by the passes of both teams in its matches, over the whole season.
+All passes count, also inaccurate ones and those from set pieces. Leicester made 15,093 of 35,551 passes (42.5%,
+18th). Time on the ball, measured with the spells described above, gives 43.3% and the same rank. The Premier League
+[reports 42.43%](https://www.premierleague.com/en/news/2748139).
+
 **Counter-attacks.** Possessions marked by StatsBomb as From Counter. The xG share excludes penalties.
 
 **PPDA.** Opponent passes in their own 60% of the pitch (x ≤ 72) divided by the team's defensive actions in the

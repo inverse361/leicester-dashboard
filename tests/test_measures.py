@@ -8,6 +8,7 @@ RANKED_MEASURES = [
     "danger_after_recovery",
     "counter_attacks",
     "ppda",
+    "possession",
     "goals_after_recovery",
 ]
 CHECKED_SEQUENCES = [(136, 11.9), (261, 8.9)]
@@ -50,6 +51,16 @@ def test_xg_without_penalties(connection):
     assert xg["all"] == pytest.approx(56.1, abs=0.05)
     assert xg["home"] + xg["away"] == pytest.approx(xg["all"])
     assert leicester["xg_without_penalties_rank"].to_dict() == {"all": 5, "away": 1, "home": 7}
+
+
+def test_possession_is_the_share_of_passes(connection):
+    frame = run_measure(connection, "possession")
+    season = frame[frame["scope"] == "all"]
+    leicester = season[season["team_id"] == LEICESTER_ID].iloc[0]
+    assert leicester["value"] == pytest.approx(100 * 15093 / 35551)
+    assert leicester["league_rank"] == 18
+    all_passes = connection.execute("SELECT COUNT(*) FROM events WHERE event_type = 'Pass'").fetchone()[0]
+    assert season["passes"].sum() == all_passes
 
 
 def test_match_summary_adds_up_to_season(connection):
