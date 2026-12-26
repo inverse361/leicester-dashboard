@@ -74,7 +74,7 @@ src/screens/         content of the five screens, shared by the app and the page
 translations/        Polish version of every text
 app.py, pages/       Streamlit app
 build.py             writes the same screens to index.html (layout in template.html)
-assets/, static/     styles, page script, the ball based on Tabler Icons (MIT licence) and the Afacad font (OFL licence)
+assets/, static/     styles, page script, icons and the Afacad font (OFL licence)
 tests/               tests of the data, measures, findings, screens, translations and page
 docs/METHOD.md       definitions of the measures and limitations
 ```
