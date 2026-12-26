@@ -48,14 +48,6 @@ def measure_tile(label, row, text, explanation, frame, lower_is_better):
 def measure_tiles():
     tiles = [
         measure_tile(
-            t("Ball possession"),
-            leicester_row("possession"),
-            percent,
-            t("Share of the passes made by both teams. 1st had the most of the ball."),
-            season_values("possession"),
-            False,
-        ),
-        measure_tile(
             t("Shot within {window} s of a recovery", window=SHOT_WINDOW),
             shot_row(),
             percent,
@@ -86,6 +78,14 @@ def measure_tiles():
             t("Opponent passes per defensive action. 1st is the most intense pressing."),
             season_values("ppda"),
             True,
+        ),
+        measure_tile(
+            t("Ball possession"),
+            leicester_row("possession"),
+            percent,
+            t("Share of the passes made by both teams. 1st had the most of the ball."),
+            season_values("possession"),
+            False,
         ),
     ]
     how_to_read = t(
