@@ -4864,7 +4864,9 @@ async function drawChart(box) {
   const layout = (isPitch(source) ? pitchLayout : flatLayout)(source.layout, source.data, columnOf(box));
   drawings += 1;
   layout.datarevision = drawings;
-  await Plotly.react(box, source.data, layout, { displayModeBar: false });
+  // after a change of width Plotly keeps the old place of the legend, so the chart starts anew
+  const draw = box._fullLayout?.width === layout.width ? Plotly.react : Plotly.newPlot;
+  await draw(box, source.data, layout, { displayModeBar: false });
   const missing = box._fullLayout._size.b - layout.margin.b;
   if (isPitch(source) && missing > 1) {
     await Plotly.relayout(box, { height: layout.height + missing, "margin.b": layout.margin.b + missing });
