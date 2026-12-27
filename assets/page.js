@@ -23,7 +23,7 @@ function inLanguage(value, language) {
 function chartHeight(layout, width) {
   const isPitch = Boolean(layout.yaxis.scaleanchor);
   const legendSpace = layout.annotations?.length > 2 ? 10 : 110;
-  return isPitch ? Math.min(layout.height, PITCH_RATIO * width + legendSpace) : layout.height;
+  return isPitch ? Math.min(layout.height, PITCH_RATIO * width + legendSpace, Math.max(380, 0.66 * window.innerHeight)) : layout.height;
 }
 
 function drawChart(box) {
@@ -235,7 +235,7 @@ function drawArt(screen) {
   art.dataset.source = source.dataset.chart;
   const flat = name === "season";
   const pitch = `<rect class="ground" width="120" height="80"/><path class="lines" d="${PITCH_LINES}"/>`;
-  art.innerHTML = `<svg viewBox="0 0 120 80"${flat ? ' class="flat"' : ""}>${flat ? "" : pitch}${DRAW[name](charts[source.dataset.chart])}</svg>`;
+  art.innerHTML = `<svg viewBox="0 0 120 80"${flat ? ' class="flat" preserveAspectRatio="none"' : ""}>${flat ? "" : pitch}${DRAW[name](charts[source.dataset.chart])}</svg>`;
   if (calm.matches || document.hidden) return;
   art.querySelectorAll(".route").forEach((route) => preparedLine(route, 0.75)());
   art.querySelectorAll(".spot, .rival, .other").forEach((spot) => {
