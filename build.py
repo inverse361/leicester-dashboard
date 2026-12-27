@@ -1,4 +1,5 @@
 import json
+import re
 from base64 import b64decode, b64encode
 from html import escape
 
@@ -9,7 +10,8 @@ from src.ball import legend_ball_style, legend_balls
 from src.config import NO_COMPARISON, ROOT, SITE_TITLE, SOURCE_NOTE, WIDE_CHARTS
 from src.language import LANGUAGES, language, t
 from src.screens import SCREENS
-from src.style import read_asset, style_sheet
+from src.site_look import on_band, restyled
+from src.style import read_asset
 from src.text import with_bold
 
 OUTPUT = ROOT / "index.html"
@@ -25,24 +27,24 @@ def plain(value):
     return round(value, 2) if isinstance(value, float) else value
 
 
-def add_figure(figure, charts):
+def add_figure(figure, key, charts):
     content = plain(json.loads(figure.to_json()))
     content["layout"].pop("template")
-    charts.append(content)
+    charts.append(restyled(content, key))
     return len(charts) - 1
 
 
 def panel(block, content):
     return (
-        f"<article class='panel'><h4>{escape(block['title'])}</h4>"
+        f"<article class='panel{' band' if on_band(block['key']) else ''}'><h4>{escape(block['title'])}</h4>"
         f"<div class='scroll'>{content}</div><p class='note'>{with_bold(escape(block['note']))}</p></article>"
     )
 
 
 def chart_html(block, charts):
-    number = add_figure(block["figure"], charts)
+    number = add_figure(block["figure"], block["key"], charts)
     width = WIDE_CHARTS.get(block["key"], 0)
-    return panel(block, f"<div class='chart' data-chart='{number}' style='--wide:{width}px'></div>")
+    return panel(block, f"<div class='chart' data-chart='{number}' data-name='{block['key']}' style='--wide:{width}px'></div>")
 
 
 def table_html(block, charts):
@@ -63,7 +65,11 @@ def variants_html(contents, default):
 
 def choice_html(block, control, charts):
     contents = {key: blocks_html(block["make"](key), charts) for key in block["options"]}
-    return f"<div class='choice'>{control}<div class='variants'>{variants_html(contents, block['default'])}</div></div>"
+    stage = " stage" if contents[block["default"]].startswith("<article class='panel band'") else ""
+    return (
+        f"<div class='choice{stage}'>{control}"
+        f"<div class='variants'>{variants_html(contents, block['default'])}</div></div>"
+    )
 
 
 def buttons_html(block, charts):
@@ -99,9 +105,18 @@ def compare_html(block, charts):
     )
 
 
+def title_html(block, charts):
+    return f"<div class='hero'><div class='art' aria-hidden='true'></div><h1>{escape(block['text'])}</h1></div>"
+
+
+def heading_html(block, charts):
+    text = re.sub(r"\d+:\d+", r"<span class='result'>\g<0></span>", escape(block["text"]))
+    return f"<h{block['level']}>{text}</h{block['level']}>"
+
+
 RENDER = {
-    "title": lambda block, charts: f"<h1>{escape(block['text'])}</h1>",
-    "heading": lambda block, charts: f"<h{block['level']}>{escape(block['text'])}</h{block['level']}>",
+    "title": title_html,
+    "heading": heading_html,
     "note": lambda block, charts: f"<p class='note'>{with_bold(escape(block['text']))}</p>",
     "html": lambda block, charts: block["text"],
     "chart": chart_html,
@@ -157,10 +172,10 @@ def build_page():
     values = {
         "title": SITE_TITLE,
         "plotly": get_plotlyjs_version(),
-        "style": style_sheet("common.css", "page.css") + legend_ball_style(),
+        "style": read_asset("page.css") + legend_ball_style(),
         "legend_balls": legend_balls(),
-        "font_latin": data_link("static/afacad-latin-wght-normal.woff2", "font/woff2"),
-        "font_latin_ext": data_link("static/afacad-latin-ext-wght-normal.woff2", "font/woff2"),
+        "font_latin": data_link("static/archivo-latin-variable.woff2", "font/woff2"),
+        "font_latin_ext": data_link("static/archivo-latin-ext-variable.woff2", "font/woff2"),
         "icon": data_link("assets/ball.svg", "image/svg+xml"),
         "logo": data_link("assets/statsbomb_logo.png", "image/png"),
         "navigation": navigation,

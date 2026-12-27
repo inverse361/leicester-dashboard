@@ -8,18 +8,21 @@
 <link rel="icon" href="{{icon}}">
 <script defer src="https://cdn.plot.ly/plotly-basic-{{plotly}}.min.js"></script>
 <style>
-@font-face { font-family: Afacad; font-weight: 400 700; src: url({{font_latin_ext}}) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113; }
-@font-face { font-family: Afacad; font-weight: 400 700; src: url({{font_latin}}) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 62% 125%; src: url({{font_latin_ext}}) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113; }
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 62% 125%; src: url({{font_latin}}) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 {{style}}
 </style>
 </head>
 <body>
 {{legend_balls}}
 <header>
-<nav aria-label="Screens">{{navigation}}</nav>
+<div class="bar">
+<img class="mark" src="{{icon}}" alt="" width="30" height="30">
+<nav aria-label="Screens">{{navigation}}<i class="marker" aria-hidden="true"></i></nav>
 <div class="languages" role="group" aria-label="Language">
 <button type="button" data-language="pl" lang="pl" title="Polski">PL</button>
 <button type="button" data-language="en" lang="en" title="English">EN</button>
+</div>
 </div>
 </header>
 <main>
@@ -27,8 +30,10 @@
 {{screens}}
 </main>
 <footer>
+<div class="inside">
 <img src="{{logo}}" alt="StatsBomb" width="170">
 <p>{{source}} {{code}} <a href="https://github.com/inverse361/leicester-dashboard">github.com/inverse361/leicester-dashboard</a></p>
+</div>
 </footer>
 <script id="charts" type="application/json">{{charts}}</script>
 <script>

@@ -48,8 +48,9 @@ py -m venv .venv
 ```
 
 The ready-made page is a single file, `index.html`: just open it in a browser. It has the same screens, lists,
-filters and languages as the app, but does not need Python (only an internet connection, because the Plotly
-library is loaded from the web). After a change in the code or data, build it again:
+filters and languages as the app, with its own look (`src/site_look.py`, `assets/page.css`). It does not need Python,
+only an internet connection, because the Plotly library is loaded from the web. After a change in the code or data,
+build it again:
 
 ```powershell
 .venv\Scripts\python.exe build.py
@@ -74,7 +75,7 @@ src/screens/         content of the five screens, shared by the app and the page
 translations/        Polish version of every text
 app.py, pages/       Streamlit app
 build.py             writes the same screens to index.html (layout in template.html)
-assets/, static/     styles, page script, icons and the Afacad font (OFL licence)
+assets/, static/     styles, page script, icons and the Afacad and Archivo fonts (OFL licence)
 tests/               tests of the data, measures, findings, screens, translations and page
 docs/METHOD.md       definitions of the measures and limitations
 ```
