@@ -6,8 +6,8 @@ from src.config import BLUE, GREEN, PANEL, ROOT, TEXT
 
 BALL_SVG = (ROOT / "assets" / "ball.svg").read_text(encoding="utf-8")
 LEGEND_BALLS = {"ball-blue": BLUE, "ball-green": GREEN}
-LEGEND_CIRCLE = "M7.3,0A7.3,7.3 0 1,1 0,-7.3A7.3,7.3 0 0,1 7.3,0Z"
-LEGEND_BALL_BOX = "4.5 4.5 91 91"
+LEGEND_CIRCLE = "M8,0A8,8 0 1,1 0,-8A8,8 0 0,1 8,0Z"
+LEGEND_BALL_BOX = "0 0 100 100"
 
 
 def ball_svg(ring):
@@ -34,7 +34,7 @@ def rgb(color):
 def legend_ball_style():
     return "".join(
         f'.legendpoints path[style*="fill: {rgb(TEXT)}"][style*="stroke: {rgb(ring)}"]'
-        f'{{d:path("{LEGEND_CIRCLE}");fill:url(#{name})!important;stroke-width:1.4px!important}}'
+        f'{{d:path("{LEGEND_CIRCLE}");fill:url(#{name})!important;stroke-width:0!important}}'
         for name, ring in LEGEND_BALLS.items()
     )
 

@@ -1,4 +1,17 @@
-const PITCH_RATIO = 0.72;
+const PITCH_LENGTH = 120;
+const PITCH_WIDTH = 80;
+const GOAL_DEPTH = 2.4;
+const PITCH_LEGEND = 40;
+const CAPTION_Y = -4;
+const CAPTION_GAP = 18;
+const CAPTION_SPACE = 30;
+const FLAT_TOP = 36;
+const AXIS_GAP = 12;
+const AXIS_SPACE = 70;
+const LEGEND_SIGN = 48;
+const pen = document.createElement("canvas").getContext("2d");
+const LABEL_PAD = 5;
+const LAST_TICK = 13;
 const STORAGE_KEY = "leicester.lang";
 const charts = JSON.parse(document.getElementById("charts").textContent);
 const screens = [...document.querySelectorAll("[data-screen]")];
@@ -20,45 +33,165 @@ function inLanguage(value, language) {
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, inLanguage(item, language)]));
 }
 
-function chartHeight(layout, width) {
-  const isPitch = Boolean(layout.yaxis.scaleanchor);
-  const legendSpace = layout.annotations?.length > 2 ? 10 : 110;
-  return isPitch ? Math.min(layout.height, PITCH_RATIO * width + legendSpace, Math.max(380, 0.66 * window.innerHeight)) : layout.height;
+/* charts: every one fills its column from edge to edge and has no empty space around it */
+const small = matchMedia("(max-width: 640px)");
+const DRAWN = "text, .shapelayer path, .barlayer path, .legendlines path, .legendpoints path";
+
+function legendEntries(layout, data) {
+  pen.font = `${layout.font.size}px ${layout.font.family}`;
+  return data.filter((trace) => trace.name).map((trace) => pen.measureText(trace.name).width + LEGEND_SIGN);
 }
 
-function drawChart(box) {
-  const { data, layout } = charts[box.dataset.chart];
-  const height = chartHeight(layout, box.clientWidth);
-  if (box.classList.contains("js-plotly-plot")) {
-    return Plotly.relayout(box, { width: box.clientWidth, height, "margin.t": layout.margin.t, "margin.b": layout.margin.b });
+function inTwoColumns(entries, width) {
+  const share = Math.max(Math.max(...entries) / width, 0.4);
+  return entries.length === 4 && share < 0.49 && { entrywidth: share, entrywidthmode: "fraction" };
+}
+
+function pitchLayout(layout, data, column) {
+  const goals = GOAL_DEPTH * (small.matches ? 1 : 0);
+  const scale = column / (PITCH_LENGTH + 2 * goals);
+  const hang = small.matches ? 0 : GOAL_DEPTH * scale;
+  const bottom = data.some((trace) => trace.name) ? PITCH_LEGEND : 1;
+  const entries = legendEntries(layout, data);
+  const fits = entries.reduce((sum, entry) => sum + entry, 0) <= column;
+  const annotations = layout.annotations.map((note) => (note.y === CAPTION_Y ? { ...note, yshift: CAPTION_GAP + CAPTION_Y * scale } : note));
+  return {
+    ...layout,
+    annotations,
+    legend: { ...layout.legend, ...(!fits && inTwoColumns(entries, column)) },
+    width: column + 2 * hang,
+    height: PITCH_WIDTH * scale + CAPTION_SPACE + bottom,
+    margin: { l: 0, r: 0, t: 0, b: bottom },
+    xaxis: { ...layout.xaxis, range: [-GOAL_DEPTH, PITCH_LENGTH + GOAL_DEPTH] },
+    yaxis: { ...layout.yaxis, range: [PITCH_WIDTH, -CAPTION_SPACE / scale] },
+  };
+}
+
+function flatLayout(layout, data, column) {
+  return {
+    ...layout,
+    width: column,
+    margin: { ...layout.margin, l: 0, r: 0, t: Math.min(layout.margin.t, FLAT_TOP) },
+    legend: { ...layout.legend, ...inTwoColumns(legendEntries(layout, data), column - AXIS_SPACE) },
+    yaxis: { ...layout.yaxis, ticklabelstandoff: AXIS_GAP },
+  };
+}
+
+function isPitch({ layout }) {
+  return Boolean(layout.yaxis.scaleanchor);
+}
+
+function columnOf(box) {
+  return Math.max(box.parentElement.clientWidth, parseFloat(getComputedStyle(box).minWidth) || 0);
+}
+
+function sidewaysRange(box) {
+  const width = box._fullLayout._size.w;
+  const ends = [...box.querySelectorAll(".barlayer .point")].map((point) => [point.__data__.s, point.querySelector("text").getBBox().width + LABEL_PAD]);
+  const ticks = box.layout.xaxis.tickvals || [];
+  const all = [...ends, ...ticks.slice(-1).map((tick) => [tick, LAST_TICK])];
+  return [0, Math.max(...all.map(([value, label]) => (value * width) / (width - label)))];
+}
+
+function uprightRange(box) {
+  const bars = [...box.querySelectorAll(".barlayer .point path")].map((bar) => bar.getBBox());
+  const axis = box._fullLayout.xaxis;
+  return [axis.p2l(Math.min(...bars.map((bar) => bar.x))), axis.p2l(Math.max(...bars.map((bar) => bar.x + bar.width)))];
+}
+
+function fillColumn(box) {
+  if (box.data[0].type !== "bar") return null;
+  const sideways = box.data[0].orientation === "h";
+  return Plotly.relayout(box, { "xaxis.range": sideways ? sidewaysRange(box) : uprightRange(box) });
+}
+
+function trim(box) {
+  const legend = box.querySelector(".legend");
+  const edge = box.getBoundingClientRect();
+  if (legend && !isPitch(box)) {
+    legend.style.translate = "";
+    const signs = [...legend.querySelectorAll(".legendlines path, .legendpoints path")].map((sign) => sign.getBoundingClientRect());
+    legend.style.translate = `${edge.left - Math.min(...signs.filter((sign) => sign.width).map((sign) => sign.left))}px`;
   }
-  const translated = inLanguage({ data, layout }, page.lang);
-  return Plotly.newPlot(box, translated.data, { ...translated.layout, width: box.clientWidth, height }, { displayModeBar: false });
+  const drawn = [...box.querySelectorAll(DRAWN)].filter((item) => !item.closest(".hoverlayer")).map((item) => item.getBoundingClientRect()).filter((item) => item.height);
+  const above = Math.min(...drawn.map((item) => item.top)) - edge.top;
+  const below = edge.bottom - Math.max(...drawn.map((item) => item.bottom));
+  const beside = (columnOf(box) - box._fullLayout.width) / 2;
+  box.style.margin = `${-above}px ${beside}px ${-below}px`;
+}
+
+let drawings = 0;
+
+async function drawChart(box) {
+  const source = box.data ? { data: box.data, layout: box.plan } : inLanguage(charts[box.dataset.chart], page.lang);
+  box.plan = source.layout;
+  const layout = (isPitch(source) ? pitchLayout : flatLayout)(source.layout, source.data, columnOf(box));
+  drawings += 1;
+  layout.datarevision = drawings;
+  await Plotly.react(box, source.data, layout, { displayModeBar: false });
+  const missing = box._fullLayout._size.b - layout.margin.b;
+  if (isPitch(source) && missing > 1) {
+    await Plotly.relayout(box, { height: layout.height + missing, "margin.b": layout.margin.b + missing });
+  }
+  await fillColumn(box);
+  trim(box);
 }
 
 function visibleCharts(parent) {
   return [...parent.querySelectorAll(".chart")].filter((box) => box.offsetParent);
 }
 
-function alignPair(pair) {
+async function alignPair(pair) {
   const [first, second] = [...pair.children].filter((variant) => !variant.hidden).map(visibleCharts);
-  first.forEach((box, index) => {
+  await Promise.all(first.flatMap((box, index) => {
     const boxes = [box, second[index]];
     const largest = (side) => Math.max(...boxes.map((chart) => chart._fullLayout._size[side]));
-    const margins = { "margin.t": largest("t"), "margin.b": largest("b") };
-    boxes.forEach((chart) => Plotly.relayout(chart, margins));
-  });
+    const [top, bottom] = [largest("t"), largest("b")];
+    return boxes.map((chart) => {
+      const { t, b } = chart._fullLayout._size;
+      return Plotly.relayout(chart, { height: chart._fullLayout.height + top - t + bottom - b, "margin.t": top, "margin.b": bottom });
+    });
+  }));
+  [...first, ...second].forEach(trim);
 }
 
-async function drawVisibleCharts() {
-  if (!ready) return;
+function endOf(column) {
+  return column.lastElementChild.lastElementChild.getBoundingClientRect().bottom;
+}
+
+async function evenColumns(columns) {
+  if (columns.children.length !== 2 || columns.children[0].offsetTop !== columns.children[1].offsetTop) return;
+  const [shorter, longer] = [...columns.children].sort((first, second) => endOf(first) - endOf(second));
+  const box = shorter.lastElementChild.querySelector(".chart");
+  if (!box || isPitch(box)) return;
+  for (let round = 0; round < 2; round += 1) {
+    const missing = endOf(longer) - endOf(shorter);
+    if (missing < 1) return;
+    await Plotly.relayout(box, { height: box._fullLayout.height + missing });
+    trim(box);
+  }
+}
+
+async function drawAll() {
   const boxes = visibleCharts(document);
   const fresh = boxes.filter((box) => !box.classList.contains("js-plotly-plot"));
   await Promise.all(boxes.map(drawChart));
-  document.querySelectorAll(".pair").forEach((pair) => {
-    if (pair.offsetParent) alignPair(pair);
-  });
+  await Promise.all([...document.querySelectorAll(".pair")].filter((pair) => pair.offsetParent).map(alignPair));
+  await Promise.all([...document.querySelectorAll(".columns.small")].filter((columns) => columns.offsetParent && columns.querySelector(".chart")).map(evenColumns));
   fresh.forEach(prepareEntrance);
+}
+
+let drawing = Promise.resolve();
+let waitingToDraw = false;
+
+function drawVisibleCharts() {
+  if (!ready || waitingToDraw) return drawing;
+  waitingToDraw = true;
+  drawing = drawing.then(() => {
+    waitingToDraw = false;
+    return drawAll();
+  });
+  return drawing;
 }
 
 /* chart entrances */
@@ -403,6 +536,7 @@ window.addEventListener("resize", () => {
   placeMarker();
   drawVisibleCharts();
 });
+document.fonts.addEventListener("loadingdone", placeMarker);
 window.addEventListener("beforeprint", () => {
   document.querySelectorAll(".chart").forEach((box) => box.startEntrance?.());
   document.querySelectorAll(".players .score").forEach((score) => score.style.setProperty("--share", score.dataset.share));
