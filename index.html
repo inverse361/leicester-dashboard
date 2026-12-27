@@ -4925,10 +4925,12 @@ let waitingToDraw = false;
 function drawVisibleCharts() {
   if (!ready || waitingToDraw) return drawing;
   waitingToDraw = true;
-  drawing = drawing.then(() => {
+  const draw = () => {
     waitingToDraw = false;
     return drawAll();
-  });
+  };
+  // a failed drawing, for example in a window a few pixels wide, must not stop the next ones
+  drawing = drawing.then(draw, draw);
   return drawing;
 }
 
