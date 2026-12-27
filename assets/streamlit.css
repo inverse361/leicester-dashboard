@@ -14,6 +14,7 @@
 [data-testid="stCaptionContainer"] { opacity: 1; }
 [data-testid="stCaptionContainer"] p { color: var(--soft); font-size: 1rem; line-height: 1.6; }
 
+.stMainBlockContainer > .stVerticalBlock > :has(> .st-key-hidden) { display: none; }
 .stAppHeader { background: transparent; }
 [data-testid="stTopNav"] {
   flex: 0 0 auto;

@@ -1,5 +1,6 @@
 import pandas as pd
 
+from src.ball import legend_ball_style, legend_balls, rgb
 from src.charts import league_bars, without_zoom, xg_race
 from src.components import strip_position
 from src.config import LEICESTER_ID
@@ -36,6 +37,17 @@ def test_every_goal_has_a_ball(connection):
     own, rival = shots[shots["team_id"] == LEICESTER_ID], shots[shots["team_id"] != LEICESTER_ID]
     for draw in (shot_map, xg_race):
         assert len(draw(own, rival, "Manchester City").layout.images) == 4
+
+
+def test_legend_uses_the_same_ball_as_the_chart(connection):
+    shots = run_measure(connection, "match_shots", {"match_id": 3754290})
+    own, rival = shots[shots["team_id"] == LEICESTER_ID], shots[shots["team_id"] != LEICESTER_ID]
+    for draw in (shot_map, xg_race):
+        goals = [trace.marker for trace in draw(own, rival, "Manchester City").data if "goal" in (trace.name or "")]
+        assert len(goals) == 2
+        for marker in goals:
+            assert f'fill: {rgb(marker.color)}"][style*="stroke: {rgb(marker.line.color)}"' in legend_ball_style()
+            assert marker.line.color in legend_balls()
 
 
 def test_charts_cannot_be_zoomed(connection):

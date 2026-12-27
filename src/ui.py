@@ -1,5 +1,8 @@
+import json
+
 import streamlit as st
 
+from src.ball import legend_ball_style, legend_balls
 from src.config import NO_COMPARISON, ROOT, SOURCE_NOTE, WIDE_CHARTS
 from src.language import language, t
 from src.style import style_sheet
@@ -16,7 +19,13 @@ def phone_style():
 
 
 def page_style():
-    st.html(f"<style>{style_sheet('common.css', 'streamlit.css')}{phone_style()}</style>")
+    st.html(f"<style>{style_sheet('common.css', 'streamlit.css')}{legend_ball_style()}{phone_style()}</style>")
+    balls = json.dumps(legend_balls()).replace("<", "\\u003c")
+    st.container(key="hidden").html(
+        f"<script>document.getElementById('legend-balls') || "
+        f"document.body.insertAdjacentHTML('beforeend', {balls})</script>",
+        unsafe_allow_javascript=True,
+    )
 
 
 def show_panel(block, draw):

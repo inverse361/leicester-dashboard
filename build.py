@@ -5,6 +5,7 @@ from html import escape
 import numpy as np
 from plotly.offline import get_plotlyjs_version
 
+from src.ball import legend_ball_style, legend_balls
 from src.config import NO_COMPARISON, ROOT, SITE_TITLE, SOURCE_NOTE, WIDE_CHARTS
 from src.language import LANGUAGES, language, t
 from src.screens import SCREENS
@@ -156,7 +157,8 @@ def build_page():
     values = {
         "title": SITE_TITLE,
         "plotly": get_plotlyjs_version(),
-        "style": style_sheet("common.css", "page.css"),
+        "style": style_sheet("common.css", "page.css") + legend_ball_style(),
+        "legend_balls": legend_balls(),
         "font_latin": data_link("static/afacad-latin-wght-normal.woff2", "font/woff2"),
         "font_latin_ext": data_link("static/afacad-latin-ext-wght-normal.woff2", "font/woff2"),
         "icon": data_link("assets/ball.svg", "image/svg+xml"),
