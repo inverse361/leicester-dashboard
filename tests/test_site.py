@@ -57,7 +57,8 @@ def test_every_match_has_its_own_score_and_charts(page, connection, language):
     assert contents.keys() == matches.keys()
     for match_id, (goals_for, goals_against, venue) in matches.items():
         score = f"{goals_for}:{goals_against}" if venue == "home" else f"{goals_against}:{goals_for}"
-        assert f" {score} " in re.search(r"<h2>(.*?)</h2>", contents[match_id]).group(1)
+        heading = re.search(r"<h2>(.*?)</h2>", contents[match_id]).group(1)
+        assert f" {score} " in re.sub(r"<.*?>", "", heading)
         assert contents[match_id].count("data-chart=") == 3
 
 
