@@ -31,11 +31,27 @@ def hollow_context_bars(trace, line_color):
         trace["marker"] = {"color": fills, "line": {"color": outlines, "width": 1}}
 
 
+def quiet_axis_titles(layout, color):
+    for axis in ("xaxis", "yaxis"):
+        if "title" in layout.get(axis, {}):
+            layout[axis]["title"] |= {"font": {"size": 13, "color": color}, "standoff": 12}
+
+
+def quiet_lines_under_zones(layout):
+    shapes = layout.get("shapes", [])
+    if any("fillcolor" in shape for shape in shapes):
+        for shape in shapes:
+            if "fillcolor" not in shape:
+                shape["opacity"] = 0.75
+
+
 def restyled(content, key):
     palette = BAND if on_band(key) else BASE
     content = replaced(content, {**palette, FONT: SITE_FONT})
     for trace in content["data"]:
         hollow_context_bars(trace, palette[LINE])
+    quiet_axis_titles(content["layout"], palette[MUTED])
+    quiet_lines_under_zones(content["layout"])
     content["layout"]["hoverlabel"] = {
         "bgcolor": TEXT, "bordercolor": TEXT, "font": {"color": BASE[PANEL], "family": SITE_FONT, "size": 14},
     }
