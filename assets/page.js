@@ -53,12 +53,14 @@ function pitchLayout(layout, data, column) {
   const hang = small.matches ? 0 : GOAL_DEPTH * scale;
   const bottom = data.some((trace) => trace.name) ? PITCH_LEGEND : 1;
   const entries = legendEntries(layout, data);
-  const fits = entries.reduce((sum, entry) => sum + entry, 0) <= column;
+  const total = entries.reduce((sum, entry) => sum + entry, 0);
+  const fits = total <= column;
+  const smaller = (total - entries.length * LEGEND_SIGN) * (13 / layout.font.size) + entries.length * LEGEND_SIGN <= column;
   const annotations = layout.annotations.map((note) => (note.y === CAPTION_Y ? { ...note, yshift: CAPTION_GAP + CAPTION_Y * scale } : note));
   return {
     ...layout,
     annotations,
-    legend: { ...layout.legend, ...(!fits && inTwoColumns(entries, column)) },
+    legend: { ...layout.legend, ...(!fits && (smaller ? { font: { ...layout.legend.font, size: 13 } } : inTwoColumns(entries, column))) },
     width: column + 2 * hang,
     height: PITCH_WIDTH * scale + CAPTION_SPACE + bottom,
     margin: { l: 0, r: 0, t: 0, b: bottom },
