@@ -32,7 +32,10 @@ def show_panel(block, draw):
     with st.container(border=True, key=f"panel_{block['key']}"):
         st.markdown(f"#### {block['title']}")
         draw()
-        st.caption(block["note"])
+        if "guide" in block:
+            st.html(block["guide"])
+        else:
+            st.caption(block["note"])
 
 
 def show_chart(block):

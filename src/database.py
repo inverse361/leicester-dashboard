@@ -5,7 +5,10 @@ from src import config
 from src.threat import zone_values
 
 PARQUET_TABLES = ["matches", "players", "stints", "events"]
-BASE_TABLES = ["team_matches", "match_scopes", "ball_spells", "recoveries", "shots", "player_minutes"]
+BASE_TABLES = [
+    "team_matches", "match_scopes", "ball_spells", "recoveries", "shots", "player_minutes", "goalkeepers",
+    "forward_moves", "receipts",
+]
 XT_TABLES = ["xt_moves", "xt_zones", "xt_transitions"]
 
 
@@ -24,9 +27,11 @@ def settings_frame():
                 "ppda_pass_max_x": config.PPDA_PASS_MAX_X,
                 "pitch_length": config.PITCH_LENGTH,
                 "pitch_width": config.PITCH_WIDTH,
+                "pitch_length_meters": config.PITCH_LENGTH_METERS,
                 "zone_columns": config.ZONE_COLUMNS,
                 "zone_rows": config.ZONE_ROWS,
                 "min_minutes": config.MIN_MINUTES,
+                "min_pressed_receipts": config.MIN_PRESSED_RECEIPTS,
                 "xt_columns": config.XT_COLUMNS,
                 "xt_rows": config.XT_ROWS,
             }

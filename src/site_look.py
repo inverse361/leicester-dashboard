@@ -8,7 +8,7 @@ BASE = {
     BLUE: BLUE, GREEN: GREEN, TEXT: TEXT,
 }
 BAND = {**BASE, MUTED: "#7f97ae", PANEL: "#0b1726", GRID: "#1c2f45"}
-BAND_CHARTS = {"routes", "matches"}
+BAND_CHARTS = {"routes", "matches", "speed_zones"}
 
 
 def on_band(key):

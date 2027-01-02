@@ -73,6 +73,8 @@ def flatten_event(event, match_id):
         "is_offensive": bool(details.get("offensive", False)),
         "is_cross": bool(details.get("cross", False)),
         "assisted_shot_id": details.get("assisted_shot_id"),
+        "duration": event.get("duration"),
+        "under_pressure": bool(event.get("under_pressure", False)),
     }
 
 

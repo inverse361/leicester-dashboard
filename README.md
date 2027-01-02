@@ -18,17 +18,23 @@ the 20 teams. The interface is available in English and Polish.
 - Opponents completed 165 accurate crosses against Leicester, the most in the league.
 - Vardy added more danger with passes and carries (xT) than any of the 36 forwards compared. Kanté was only 27th of
   69 central midfielders: he stood out by winning the ball, not by moving it forward.
+- Leicester moved the ball towards the goal faster than any other team (1.72 m/s on accurate passes and carries,
+  average 1.51), and their players got rid of it quickly (median 0.89 s on the ball, average 1.07 s, 2nd).
+- The price was losing the ball: 57.7% of receptions under pressure were kept (average 59.7%, 15th) and 69.7% of the
+  others (average 76.1%, 19th). This is mainly their away game: 1st for speed away, 6th at home.
 
 ## Screens
 
 | Screen | The question it answers |
 |---|---|
 | Style of play | What did Leicester do differently from the rest of the league? |
+| Tempo | How fast did Leicester move the ball forward, and what did it cost them? |
 | How to play them | What to watch out for, where to look for chances and what plan follows from that? |
 | Players | Who won the ball, who finished the attacks and how do they compare with the league? |
 | Season | What did results and xG look like, at home and away? |
 | Match | What happened in a chosen match and how did it differ from another one? |
 
+![Tempo](docs/img/tempo.png)
 ![How to play them](docs/img/opponent.png)
 ![Players](docs/img/players.png)
 ![Season](docs/img/season.png)
@@ -71,7 +77,7 @@ download_data.py     downloads the JSON files for the whole league
 prepare_data.py      turns the JSON into four Parquet files
 sql/                 intermediate tables and measures, one file per measure
 src/                 thresholds, database, drawing, findings
-src/screens/         content of the five screens, shared by the app and the page
+src/screens/         content of the six screens, shared by the app and the page
 translations/        Polish version of every text
 app.py, pages/       Streamlit app
 build.py             writes the same screens to index.html (layout in template.html)

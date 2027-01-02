@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 from src.ball import add_goals
 from src.config import AVERAGE, BACKGROUND, BLUE, FONT, GREEN, GRID, LEICESTER_ID, LINE, MUTED, PANEL, TEXT
 from src.language import separators, t
-from src.text import number, percent, rank_text, scorer
+from src.text import number, percent, rank_text, scorer, surname
 
 AVERAGE_ID = 0
 LABEL_GAP = 12
@@ -14,6 +14,8 @@ BAR_HEADROOM = 1.25
 RACE_LEGEND_HEIGHT = 68
 RACE_BALL_MINUTES = 6
 RACE_BALL_SHARE = 0.08
+CLOSE_POINTS = (0.2, 0.11)
+AXIS_NAME_GAP = 30
 
 
 def base_chart(height=360, legend=True):
@@ -194,6 +196,56 @@ def player_bars(players, height=385):
         "%{y}: %{text}<br>%{customdata}<extra></extra>", ordered["detail"],
     )
     figure.update_layout(margin=dict(l=8, r=8, t=8, b=8))
+    return figure
+
+
+def label_places(xs, ys):
+    width, height = CLOSE_POINTS[0] * (max(xs) - min(xs)), CLOSE_POINTS[1] * (max(ys) - min(ys))
+    points = list(zip(xs, ys))
+    return [
+        "bottom center" if any(abs(other_x - x) < width and 0 < other_y - y < height for other_x, other_y in points)
+        else "top center"
+        for x, y in points
+    ]
+
+
+def player_tempo_hover(row):
+    return "<br>".join([
+        f"{row.player_name}, {t(row.position_group)}",
+        t("time on the ball: {value} s", value=number(row.seconds_on_ball, 2)),
+        t("kept under pressure: {value}", value=percent(row.kept_under_pressure)),
+        t("receptions under pressure: {value}", value=int(row.pressed_receipts)),
+    ])
+
+
+def add_axis_names(figure, across, upwards):
+    font = dict(color=TEXT, size=15)
+    figure.add_annotation(
+        text=f"<b>↑ {upwards}</b>", x=0, y=1, xref="paper", yref="paper", xanchor="left", yanchor="bottom",
+        yshift=6, showarrow=False, font=font,
+    )
+    figure.add_annotation(
+        text=f"<b>{across} →</b>", x=1, y=0, xref="paper", yref="paper", xanchor="right", yanchor="top",
+        yshift=-AXIS_NAME_GAP, showarrow=False, font=font,
+    )
+    figure.update_layout(margin=dict(t=36, b=AXIS_NAME_GAP + 28))
+
+
+def player_tempo_points(players, height=520):
+    xs, ys = players["seconds_on_ball"].tolist(), players["kept_under_pressure"].tolist()
+    figure = base_chart(height, legend=False)
+    figure.add_trace(
+        go.Scatter(
+            x=xs, y=ys, mode="markers+text", text=[surname(name) for name in players["player_name"]],
+            textposition=label_places(xs, ys), textfont=dict(color=TEXT, size=14), cliponaxis=False,
+            marker=dict(color=BLUE, size=13, line=dict(color=PANEL, width=2)),
+            customdata=[player_tempo_hover(row) for row in players.itertuples()],
+            hovertemplate="%{customdata}<extra></extra>",
+        )
+    )
+    add_axis_names(figure, t("Time on the ball (median, s)"), t("Ball kept under pressure"))
+    figure.update_xaxes(range=[0, 1.15 * max(xs)], dtick=0.2, tickformat=".1f")
+    figure.update_yaxes(range=[min(ys) - 5, max(ys) + 5], dtick=5, ticksuffix="%", zeroline=False)
     return figure
 
 

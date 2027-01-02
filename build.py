@@ -35,9 +35,10 @@ def add_figure(figure, key, charts):
 
 
 def panel(block, content):
+    note = block.get("guide") or f"<p class='note'>{with_bold(escape(block['note']))}</p>"
     return (
         f"<article class='panel{' band' if on_band(block['key']) else ''}'><h4>{escape(block['title'])}</h4>"
-        f"<div class='scroll'>{content}</div><p class='note'>{with_bold(escape(block['note']))}</p></article>"
+        f"<div class='scroll'>{content}</div>{note}</article>"
     )
 
 

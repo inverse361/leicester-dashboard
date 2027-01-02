@@ -21,6 +21,10 @@ def chart(title, how_to_read, figure, key):
     return dict(kind="chart", title=title, note=how_to_read, figure=without_zoom(figure), key=key)
 
 
+def guided_chart(title, guide, figure, key):
+    return chart(title, "", figure, key) | dict(guide=guide)
+
+
 def table(title, how_to_read, frame, key):
     return dict(kind="table", title=title, note=how_to_read, frame=frame, key=key)
 

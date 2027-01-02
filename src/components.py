@@ -39,6 +39,15 @@ def fact(headline, evidence):
     return f"<div class='fact'><b>{headline}</b><p class='quiet'>{with_bold(evidence)}</p></div>"
 
 
+def swatch(*colors):
+    return f"<i class='swatch' style='background:linear-gradient(90deg,{','.join(colors)})'></i>"
+
+
+def reading_guide(items, wide=False):
+    rows = "".join(f"<div>{mark}<p><b>{label}</b>{with_bold(text)}</p></div>" for mark, label, text in items)
+    return f"<div class='guide{' wide' if wide else ''}'>{rows}</div>"
+
+
 def player_card(name, role, sentence, measures):
     rows = "".join(
         f"<div class='score'><span>{label}</span><b class='{'high' if strong else ''}'>{text}</b></div>"

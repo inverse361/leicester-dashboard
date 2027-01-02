@@ -15,7 +15,8 @@ attacks towards x = 120, and y = 0 is the attacking team's left side.
 ## Comparison with the league
 
 The league average is the plain mean of the 20 team results. Rank 1 means the highest value, except for measures
-where lower means better or more intense: time to shot, PPDA, goals conceded and xG conceded.
+where lower means better, quicker or more intense: time to shot, time on the ball, PPDA, goals conceded and xG
+conceded.
 All thresholds are in `src/config.py`.
 
 ## Definitions of the measures
@@ -47,6 +48,21 @@ Zones: a 6 × 3 grid, with fewer than 40 recoveries marked as a small sample.
 All passes count, also inaccurate ones and those from set pieces. Leicester made 15,093 of 35,551 passes (42.5%,
 18th). Time on the ball, measured with the spells described above, gives 43.3% and the same rank. The Premier League
 [reports 42.43%](https://www.premierleague.com/en/news/2748139).
+
+**Forward speed.** Metres gained towards the goal divided by the seconds the moves took, on accurate passes and
+carries together. Metres are the change of x on a pitch 105 m long, so a move backwards takes metres away. Set pieces
+(corners, free kicks, throw-ins, goal kicks, kick-offs), moves without a duration and goalkeepers are left out.
+The sum of metres is divided by the sum of seconds, so a long pass weighs more than a short one. With inaccurate passes
+included Leicester are 2nd (2.84 m/s, average 2.42). On the map a move belongs to the zone where it started.
+
+**Time on the ball.** The median number of seconds from receiving a pass to the first thing that ends the contact: the
+same player's pass, shot, miscontrol, failed dribble, loss of the ball to an opponent or foul won. Carries and
+successful dribbles do not end it. Receptions followed by an action of someone else, or by the end of the half,
+are left out, and so are goalkeepers. That leaves 272,875 receptions in the league and 9,929 for Leicester.
+
+**Ball kept under pressure.** The share of those receptions that ended in an accurate pass, a shot or a foul won, when
+StatsBomb marked the reception as under pressure (1,250 for Leicester). Passes with an unknown outcome or stopped
+for an injury are not counted. The same share is calculated for receptions without pressure.
 
 **Counter-attacks.** Possessions marked by StatsBomb as From Counter. The xG share excludes penalties.
 
@@ -95,6 +111,17 @@ The highest values in the league belong to Deulofeu (0.37), Montero (0.32) and �
 3. **Minutes were corrected for red cards and substitutions.** In the line-ups, players who were sent off have
    playing time until the end of the match, and a few substituted players return to the pitch.
 
+4. **Passes per minute of possession were rejected as a measure of tempo.** Leicester's rank jumped with the shortest
+   spell that counts, so the number says more about the limit than about the team:
+
+| Spells counted | Leicester | League average | Rank |
+|---|---|---|---|
+| At least 2 passes | 23.7 | 22.2 | 1st |
+| At least 5 passes | 22.1 | 21.1 | 1st |
+| At least 2 s | 21.2 | 20.9 | 7th |
+| At least 5 s | 19.4 | 19.7 | 14th |
+| At least 10 s | 17.9 | 18.9 | 18th |
+
 ## Does the main finding depend on the definition?
 
 Leicester's league rank and result (league average in brackets):
@@ -142,4 +169,11 @@ The measure counts them as one recovery.
   ball, which is why Kanté is only average here.
 - The value of an xT zone is the same for every team, so it does not show that a counter-attack from a given
   place is more dangerous than an attack against a set defence.
+- Faster does not mean better. Teams with less of the ball usually move it forward faster: across the 20 teams the
+  correlation between possession and forward speed is -0.54.
+- Forward speed is mainly Leicester's away game: 6th at home and 1st away. Away they were also last at keeping the
+  ball under pressure.
+- Time on the ball is the time used, not the time the opponent allowed. A short one may be a choice or a necessity.
+- Forwards often play first time, so time on the ball should be compared within a position. Each of the ten players on
+  the chart has only 61 to 180 receptions under pressure, so gaps of a few percentage points may be down to chance.
 - Counter-attacks rely on the StatsBomb label, which cannot be reproduced from coordinates alone.

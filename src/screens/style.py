@@ -5,7 +5,7 @@ from src.charts import league_bars, window_bars
 from src.components import conclusion_rows, league_strip, number_row
 from src.config import LEICESTER_ID, MIN_ZONE_RECOVERIES, SHOT_WINDOW, SHOT_WINDOWS
 from src.language import t, translated
-from src.measures import leicester_row, leicester_rows, load, shot_row
+from src.measures import leicester_row, leicester_rows, load, season_values, shot_row
 from src.pitch import danger_zone_map, route_map
 from src.text import number, percent, place, place_from_top, rank_text
 
@@ -21,11 +21,6 @@ def season_shots():
     return frame[
         (frame["scope"] == "all") & (frame["definition"] == "full") & (frame["window_seconds"] == SHOT_WINDOW)
     ]
-
-
-def season_values(name):
-    frame = load(name)
-    return frame[frame["scope"] == "all"]
 
 
 def strip(frame, text, lower_is_better):
@@ -45,8 +40,16 @@ def measure_tile(label, row, text, explanation, frame, lower_is_better):
     )
 
 
+def tiles_with_note(tiles):
+    how_to_read = t(
+        "Each **dot** is one team, further right means a higher rank. "
+        "The **blue dot** is Leicester, the **line** is the league average."
+    )
+    return [html(number_row(tiles)), note(how_to_read)]
+
+
 def measure_tiles():
-    tiles = [
+    return tiles_with_note([
         measure_tile(
             t("Shot within {window} s of a recovery", window=SHOT_WINDOW),
             shot_row(),
@@ -87,12 +90,7 @@ def measure_tiles():
             season_values("possession"),
             False,
         ),
-    ]
-    how_to_read = t(
-        "Each **dot** is one team, further right means a higher rank. "
-        "The **blue dot** is Leicester, the **line** is the league average."
-    )
-    return [html(number_row(tiles)), note(how_to_read)]
+    ])
 
 
 def filter_routes(routes, choice):
@@ -185,21 +183,24 @@ def venue_row(label, loader, text):
     }
 
 
-def venues_table():
-    danger = t("Dangerous attack within {window} s of a recovery", window=SHOT_WINDOW)
-    rows = [
-        venue_row(t("Shot within {window} s of a recovery", window=SHOT_WINDOW), shot_row, percent),
-        venue_row(danger, lambda scope: leicester_row("danger_after_recovery", scope), percent),
-        venue_row(t("Time from recovery to shot"), lambda scope: leicester_row("time_to_shot", scope), seconds),
-        venue_row(t("Share of xG from counters"), lambda scope: leicester_row("counter_attacks", scope), percent),
-        venue_row("PPDA", lambda scope: leicester_row("ppda", scope), number),
-    ]
+def venues_panel(rows):
     return table(
         t("Home and away"),
         t("The rank among the 20 teams is **in brackets**. **Only 19 matches each**, so small differences may be down to chance."),
         pd.DataFrame(rows).set_index(t("Measure")),
         "venues",
     )
+
+
+def venues_table():
+    danger = t("Dangerous attack within {window} s of a recovery", window=SHOT_WINDOW)
+    return venues_panel([
+        venue_row(t("Shot within {window} s of a recovery", window=SHOT_WINDOW), shot_row, percent),
+        venue_row(danger, lambda scope: leicester_row("danger_after_recovery", scope), percent),
+        venue_row(t("Time from recovery to shot"), lambda scope: leicester_row("time_to_shot", scope), seconds),
+        venue_row(t("Share of xG from counters"), lambda scope: leicester_row("counter_attacks", scope), percent),
+        venue_row("PPDA", lambda scope: leicester_row("ppda", scope), number),
+    ])
 
 
 def deep_ranks_text():
@@ -259,8 +260,7 @@ def counter_finding():
     )
 
 
-def season_conclusions():
-    items = [quick_shot_finding(), deep_recovery_finding(), counter_finding()]
+def three_findings(items):
     return [
         heading(t("Three findings")),
         html(conclusion_rows(items)),
@@ -272,7 +272,7 @@ def screen():
     return [
         title(t("What set Leicester apart in 2015/16?")),
         *measure_tiles(),
-        *season_conclusions(),
+        *three_findings([quick_shot_finding(), deep_recovery_finding(), counter_finding()]),
         buttons(t("Show attacks"), translated(ROUTE_FILTERS), "goals", lambda choice: [routes_chart(choice)]),
         columns([zones_chart(), windows_chart()], [league_chart()]),
         venues_table(),

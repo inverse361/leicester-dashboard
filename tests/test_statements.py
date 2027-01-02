@@ -44,6 +44,33 @@ def test_weakness_statements(connection):
     assert leicester(connection, "ppda", scope="home")["league_rank"] >= 15
 
 
+def test_fastest_forward_statement(connection):
+    row = leicester(connection, "forward_speed")
+    assert row["league_rank"] == 1
+    assert row["all_moves_rank"] <= 3
+
+
+def test_quick_release_statement(connection):
+    assert leicester(connection, "time_on_ball")["league_rank"] <= 3
+    for third in ("defensive third", "middle third", "attacking third"):
+        row = leicester(connection, "time_on_ball_by_third", third=third)
+        assert row["value"] < row["league_average"]
+        assert row["league_rank"] <= 5
+
+
+def test_price_of_speed_statement(connection):
+    row = leicester(connection, "ball_retention")
+    assert row["value"] < row["league_average"] and row["unpressed_value"] < row["unpressed_average"]
+    assert min(row["league_rank"], row["unpressed_rank"]) >= 15
+
+
+def test_mainly_away_game_statement(connection):
+    speed = [leicester(connection, "forward_speed", scope=scope)["league_rank"] for scope in ("home", "away")]
+    kept = [leicester(connection, "ball_retention", scope=scope)["league_rank"] for scope in ("home", "away")]
+    assert speed == [6, 1]
+    assert kept == [9, 20]
+
+
 def test_high_press_against_leicester_statement(connection):
     row = leicester(connection, "recoveries_by_third", side="opponent recoveries", third="attacking third")
     assert row["value"] < row["league_average"]
