@@ -10,6 +10,9 @@ RANKED_MEASURES = [
     "ppda",
     "possession",
     "goals_after_recovery",
+    "forward_speed",
+    "time_on_ball",
+    "ball_retention",
 ]
 CHECKED_SEQUENCES = [(136, 11.9), (261, 8.9)]
 

@@ -325,7 +325,7 @@ function prepareEntrance(box) {
 
 /* picture behind the title, drawn from the data of the screen */
 const PITCH_LINES = "M60 0V80M0 18H18V62H0M120 18H102V62H120M0 30H6V50H0M120 30H114V50H120M50 40a10 10 0 1 0 20 0a10 10 0 1 0-20 0";
-const ART = { style: "routes", opponent: "entry_zones", players: "player_recoveries", season: "matches", match: "shots_" };
+const ART = { style: "routes", tempo: "speed_zones", opponent: "entry_zones", players: "player_recoveries", season: "matches", match: "shots_" };
 
 function routesPath({ x, y }) {
   let isNew = true;
@@ -341,10 +341,15 @@ function spots(data, size) {
     trace.x.map((x, index) => `<circle class="${size.kind(trace)}" cx="${x}" cy="${trace.y[index]}" r="${size.radius(trace, index)}" opacity="${size.opacity(trace)}"/>`)).join("");
 }
 
+function zonesArt({ layout }) {
+  return layout.shapes.filter((shape) => shape.fillcolor).map((zone) =>
+    `<rect class="zone" fill="${zone.fillcolor}" x="${zone.x0}" y="${zone.y0}" width="${zone.x1 - zone.x0}" height="${zone.y1 - zone.y0}" opacity="${zone.opacity * 1.9}"/>`).join("");
+}
+
 const DRAW = {
   style: ({ data }) => `<path class="route" d="${routesPath(data[0])}"/>`,
-  opponent: ({ layout }) => layout.shapes.filter((shape) => shape.fillcolor).map((zone) =>
-    `<rect class="rival" x="${zone.x0}" y="${zone.y0}" width="${zone.x1 - zone.x0}" height="${zone.y1 - zone.y0}" opacity="${zone.opacity * 1.9}"/>`).join(""),
+  tempo: zonesArt,
+  opponent: zonesArt,
   players: ({ data }) => spots(data, {
     kind: (trace) => (trace.marker.symbol ? "spot" : "other"),
     radius: (trace) => (trace.marker.symbol ? 1.1 : 0.55),
@@ -377,7 +382,7 @@ function drawArt(screen) {
   art.innerHTML = `<svg viewBox="0 0 120 80"${flat ? ' class="flat" preserveAspectRatio="none"' : ""}>${flat ? "" : pitch}${DRAW[name](charts[source.dataset.chart])}</svg>`;
   if (calm.matches || document.hidden) return;
   art.querySelectorAll(".route").forEach((route) => preparedLine(route, 0.75)());
-  art.querySelectorAll(".spot, .rival, .other").forEach((spot) => {
+  art.querySelectorAll(".spot, .rival, .other, .zone").forEach((spot) => {
     spot.style.transformBox = "fill-box";
     spot.style.transformOrigin = flat ? (spot.matches(".rival") ? "50% 0%" : "50% 100%") : "50% 50%";
     const place = Number(spot.getAttribute("cx") || spot.getAttribute("x"));

@@ -27,6 +27,16 @@ def leicester_row(name, scope="all"):
     return leicester_rows(name, scope).iloc[0]
 
 
+def season_values(name):
+    frame = load(name)
+    return frame[frame["scope"] == "all"]
+
+
+def season_correlation(first, second):
+    values = [season_values(name).set_index("team_id")["value"] for name in (first, second)]
+    return values[0].corr(values[1])
+
+
 def shot_row(scope="all", window=SHOT_WINDOW):
     rows = leicester_rows("shot_after_recovery", scope)
     return rows[(rows["window_seconds"] == window) & (rows["definition"] == "full")].iloc[0]

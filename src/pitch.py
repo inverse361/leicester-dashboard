@@ -9,6 +9,7 @@ from src.config import (
     LINE,
     MIN_ZONE_RECOVERIES,
     MUTED,
+    ORANGE,
     PANEL,
     PITCH_LENGTH,
     PITCH_WIDTH,
@@ -28,6 +29,8 @@ ZONE_SIZE = (ZONE_WIDTH, ZONE_HEIGHT)
 XT_ZONE_SIZE = (PITCH_LENGTH / XT_COLUMNS, PITCH_WIDTH / XT_ROWS)
 ROUTE_BALL = 3.2
 TWO_ROW_LEGEND = 62
+SPEED_WEAKEST = 0.02
+SPEED_STRONGEST = 0.5
 
 
 def rectangle(x0, y0, x1, y1):
@@ -258,17 +261,23 @@ def add_zone_hover(figure, zones, texts, size=ZONE_SIZE):
     )
 
 
-def draw_zones(zones, labels, hovers, color, direction, height, size=ZONE_SIZE, contrast=1):
+def paint_zones(zones, labels, hovers, colors, opacities, direction, height, size=ZONE_SIZE):
     figure = draw_pitch(height, direction)
-    strengths = (zones["value"] / zones["value"].max()) ** contrast
     shapes = [
-        zone_shape(zone, color, 0.06 + 0.36 * strength, size) for zone, strength in zip(zones.itertuples(), strengths)
+        zone_shape(zone, color, opacity, size) for zone, color, opacity in zip(zones.itertuples(), colors, opacities)
     ]
     annotations = [zone_label(zone, label, size) for zone, label in zip(zones.itertuples(), labels)]
     figure.layout.shapes = shapes + pitch_shapes()
     figure.layout.annotations = list(figure.layout.annotations) + annotations
     add_zone_hover(figure, zones, hovers, size)
     return figure
+
+
+def draw_zones(zones, labels, hovers, color, direction, height, size=ZONE_SIZE, contrast=1):
+    strengths = (zones["value"] / zones["value"].max()) ** contrast
+    return paint_zones(
+        zones, labels, hovers, [color] * len(zones), 0.06 + 0.36 * strengths, direction, height, size
+    )
 
 
 def danger_zone_label(zone):
@@ -292,6 +301,32 @@ def danger_zone_map(zones, direction=None, height=385):
     labels = [danger_zone_label(zone) for zone in zones.itertuples()]
     hovers = [danger_zone_hover(zone) for zone in zones.itertuples()]
     return draw_zones(zones, labels, hovers, BLUE, direction, height)
+
+
+def speed_zone_label(zone):
+    return zone_text(number(zone.value, 2), t("league {value}", value=number(zone.league_average, 2)))
+
+
+def speed_zone_hover(zone):
+    return "<br>".join([
+        f"Leicester: {number(zone.value, 2)} m/s",
+        t("League average: {value}", value=f"{number(zone.league_average, 2)} m/s"),
+        t("League rank: {rank}", rank=int(zone.league_rank)),
+    ])
+
+
+def faded(color, opacity):
+    red, green, blue = bytes.fromhex(color[1:])
+    return f"rgba({red},{green},{blue},{opacity:.2f})"
+
+
+def speed_zone_map(zones, height=560, contrast=0.6):
+    labels = [speed_zone_label(zone) for zone in zones.itertuples()]
+    hovers = [speed_zone_hover(zone) for zone in zones.itertuples()]
+    difference = zones["value"] - zones["league_average"]
+    colors = [BLUE if value > 0 else ORANGE for value in difference]
+    opacities = SPEED_WEAKEST + (SPEED_STRONGEST - SPEED_WEAKEST) * (difference.abs() / difference.abs().max()) ** contrast
+    return paint_zones(zones, labels, hovers, colors, opacities, None, height)
 
 
 def flipped_zones(zones):

@@ -8,6 +8,7 @@ from src.language import POLISH, language, separators, t
 from src.measures import load
 from src.screens import SCREENS
 from src.screens.players import MEASURE_LABELS, PEER_NAMES, SHORT_LABELS
+from src.screens.tempo import THIRDS
 from src.text import number, place, rank_text
 
 
@@ -36,7 +37,8 @@ def texts_in_code():
 
 
 def test_every_text_has_a_translation():
-    labels = [*MEASURE_LABELS.values(), *SHORT_LABELS.values(), *PEER_NAMES, *PEER_NAMES.values(), *SCOPE_NAMES.values()]
+    peers = [*PEER_NAMES, *PEER_NAMES.values()]
+    labels = [*MEASURE_LABELS.values(), *SHORT_LABELS.values(), *peers, *SCOPE_NAMES.values(), *THIRDS.values()]
     screens = [title for title, _ in SCREENS.values()]
     assert not {*texts_in_code(), *labels, *screens, NO_COMPARISON, SITE_TITLE, SOURCE_NOTE} - POLISH.keys()
 

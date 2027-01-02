@@ -21,6 +21,7 @@ SHOT_WINDOWS = [10, 15, 20]
 
 PITCH_LENGTH = 120
 PITCH_WIDTH = 80
+PITCH_LENGTH_METERS = 105
 BOX_X = 102
 BOX_Y_MIN = 18
 BOX_Y_MAX = 62
@@ -37,6 +38,7 @@ XT_MAX_STEPS = 100
 
 MIN_MINUTES = 900
 HIGH_PERCENTILE = 75
+MIN_PRESSED_RECEIPTS = 50
 
 BACKGROUND = "#071322"
 PANEL = "#10243a"
@@ -51,6 +53,7 @@ MUTED = "#c0d2e3"
 SOFT = "#9fb1c3"
 BLUE = "#00d3fb"
 GREEN = "#83fd80"
+ORANGE = "#ff7a1a"
 FONT = "Afacad, sans-serif"
 
 SCOPE_NAMES = {"all": "All", "home": "Home", "away": "Away"}
@@ -58,7 +61,7 @@ KEY_PLAYERS = ["Jamie Vardy", "Riyad Mahrez", "N'Golo Kanté", "Danny Drinkwater
 
 WIDE_CHARTS = {
     "league": 420, "profile": 460, "conceded": 560, "matches": 900, "zones": 440, "loss_zones": 440, "entry_zones": 440,
-    "xt_zones": 520,
+    "xt_zones": 520, "speed_zones": 440,
 }
 SITE_TITLE = "Leicester 2015/16 · Team hub"
 NO_COMPARISON = "no comparison"
